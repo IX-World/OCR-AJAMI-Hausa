@@ -44,3 +44,16 @@ Pour une correction, ajoutez un test de régression qui exerce le comportement c
 Les règles sont définies dans [`ruff.toml`](ruff.toml). Les copies historiques du code dans `models/` sont exclues de ce contrôle.
 
 Avant une version majeure, exécutez le [workflow de vérification](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml) sur la branche qui contient le commit candidat. Vérifiez que le journal correspond à ce commit et que l’analyse statique et les tests se terminent avec succès. Corrigez les problèmes confirmés avant la publication.
+
+## Corrections couvertes par des tests de régression
+
+L’historique public du 13 juin au 13 décembre 2026 contient les corrections ci-dessous. La suite CPU couvre ces comportements avec des données synthétiques.
+
+| Correction | Test de régression exécuté en CI |
+| --- | --- |
+| Préserver les empreintes des fichiers de protocole entre Windows et Linux. [300851e](https://github.com/IX-World/OCR-AJAMI-Hausa/commit/300851e) · [fa6476d](https://github.com/IX-World/OCR-AJAMI-Hausa/commit/fa6476d) | [Stabilité des octets du manifeste](tests/test_hausa_protocol.py#L222) |
+| Empêcher le partage d’une source ou d’un copiste entre partitions et utiliser les images admises par le protocole. [a54dc17](https://github.com/IX-World/OCR-AJAMI-Hausa/commit/a54dc17) · [c24c44b](https://github.com/IX-World/OCR-AJAMI-Hausa/commit/c24c44b) | [Séparation des groupes et reconstruction du corpus](tests/test_hausa_protocol.py#L201) |
+| Refuser l’initialisation depuis un checkpoint quand une expérience exige une initialisation neuve. [6d3430f](https://github.com/IX-World/OCR-AJAMI-Hausa/commit/6d3430f) | [Contrôle de fresh-start](tests/test_hausa_protocol.py#L116) |
+| Récupérer le contexte V13 lorsque le clone local est partiel. [a22a2d6](https://github.com/IX-World/OCR-AJAMI-Hausa/commit/a22a2d6) | [Test de récupération et réinstallation](tests/test_ocr_release_tools.py) |
+| Refuser la substitution d’un fichier existant lors d’une publication GitHub. [PR nº 7](https://github.com/IX-World/OCR-AJAMI-Hausa/pull/7) | [Test de reprise et de refus de remplacement](tests/test_ocr_release_tools.py) |
+| Refuser les chemins d’archive qui se confondent sous Windows ou qui désignent à la fois un fichier et un dossier. | [Test de préparation de l’archive](tests/test_ocr_release_tools.py) |

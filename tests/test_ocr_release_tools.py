@@ -55,6 +55,24 @@ class UnpackHausaTests(unittest.TestCase):
                         run_cli(".github/scripts/unpack_hausa.py", archive_dir, output)
                     self.assertFalse(output.exists())
 
+    def test_refuses_paths_that_collide_before_creating_output(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            archive_dir = Path(temporary)
+            output = archive_dir / "unpacked"
+            cases = (
+                (("manifest.json", "reports/Scores.txt", "reports/scores.txt"), "Chemins en double"),
+                (("manifest.json", "reports", "reports/results.txt"), "Collision"),
+                (("reports/results.txt",), "Manifeste absent"),
+            )
+            for names, message in cases:
+                with self.subTest(names=names):
+                    with zipfile.ZipFile(archive_dir / "synthetic.zip", "w") as archive:
+                        for name in names:
+                            archive.writestr(name, "synthetic data")
+                    with self.assertRaisesRegex(SystemExit, message):
+                        run_cli(".github/scripts/unpack_hausa.py", archive_dir, output)
+                    self.assertFalse(output.exists())
+
 
 class InstallLocalTests(unittest.TestCase):
     def setUp(self):
@@ -104,6 +122,29 @@ class InstallLocalTests(unittest.TestCase):
             self.install()
 
         self.assertEqual(shortcut.read_bytes(), b"custom local command\n")
+
+    def test_sparse_checkout_recovers_context_before_installing_shortcuts(self):
+        template_data = self.template.read_bytes()
+        self.template.unlink()
+
+        def run_git(args, **kwargs):
+            if args[3:] == ["config", "--bool", "core.sparseCheckout"]:
+                return subprocess.CompletedProcess(args, 0, stdout="true")
+            if args[3:] == ["sparse-checkout", "add", "configs"]:
+                self.template.write_bytes(template_data)
+            return subprocess.CompletedProcess(args, 0)
+
+        with (
+            patch.object(install_local, "__file__", str(self.repo / "install_local.py")),
+            patch.object(sys, "argv", ["install_local.py", "--base", str(self.base)]),
+            patch.object(install_local.subprocess, "run", side_effect=run_git) as git,
+            redirect_stdout(io.StringIO()),
+        ):
+            install_local.main()
+
+        self.assertEqual((self.base / "v13_context.json").read_bytes(), template_data)
+        self.assertTrue((self.base / "lancer_v13.cmd").is_file())
+        git.assert_any_call(["git", "-C", str(self.repo), "sparse-checkout", "add", "configs"], check=True)
 
     def test_missing_context_template_reports_how_to_recover(self):
         self.template.unlink()
