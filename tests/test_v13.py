@@ -44,6 +44,17 @@ class ContextTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_context(p, {"1"})
 
+    def test_context_schema_requires_objects_for_content_and_source_overrides(self):
+        valid = dict(schema_version=1, calendar="CE", defaults=context(), sources={})
+        malformed = [[], {**valid, "schema_version": True}, {**valid, "defaults": []},
+                     {**valid, "sources": []}, {**valid, "sources": {"1": []}}]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "context.json"
+            for value in malformed:
+                with self.subTest(value=value), self.assertRaises(ValueError):
+                    path.write_text(json.dumps(value), encoding="utf-8")
+                    load_context(path, {"1"})
+
     def test_annotations_admit_only_train_ids_even_with_raw_public_test_origin(self):
         rows = [{"partition": "test", "file_name": "reassigned_train.png", "transcript": "da"}]
         annotation = dict(sample_id="test/reassigned_train.png", verified=True, evidence="Training source only", context_before="before", context_after="after")

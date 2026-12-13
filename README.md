@@ -1,6 +1,7 @@
 # OCR AJAMI Hausa — IX-World
 
-[![OpenSSF Best Practices Passing](https://www.bestpractices.dev/projects/18114/badge)](https://www.bestpractices.dev/projects/18114)
+[![OpenSSF Best Practices Silver](https://www.bestpractices.dev/projects/18114/badge)](https://www.bestpractices.dev/en/projects/18114/silver)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/IX-World/OCR-AJAMI-Hausa/badge)](https://scorecard.dev/viewer/?uri=github.com/IX-World/OCR-AJAMI-Hausa)
 [![DOI Zenodo du code OCR V12](https://zenodo.org/badge/DOI/10.5281/zenodo.25163095.svg)](https://doi.org/10.5281/zenodo.25163095)
 [![Tests OCR](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml)
 
@@ -8,11 +9,12 @@ Ce dépôt rassemble le code, les poids et les résultats d’expériences de
 reconnaissance de texte sur des manuscrits haoussa en écriture ajami.
 
 - [Corpus d’images et de transcriptions](https://huggingface.co/datasets/IntelligenceResearchLab/Hausa)
-- [Poids et résultats de l’expérience V12](https://github.com/IX-World/OCR-AJAMI-Hausa/releases/tag/v12-hausa-all-grouped-20261018)
+- [Poids et résultats de l’expérience V12](https://github.com/IX-World/OCR-AJAMI-Hausa/releases/tag/v12-hausa-all-grouped-20261018) · [Vérifier les signatures des versions](docs/release-verification.md)
 - [Protocole d’évaluation par manuscrit](README_HAUSA_GROUPED_20261016.md)
 - [Lancer les tests sur CPU](#démarrer-en-local) · [Contribuer](CONTRIBUTING.md)
 - [Prise en main, architecture et sécurité](docs/architecture-security.md) · [Feuille de route](ROADMAP.md)
 - [Gouvernance](GOVERNANCE.md) · [Code de conduite](CODE_OF_CONDUCT.md) · [Politique de sécurité](SECURITY.md)
+- [Contrôles de sécurité et dépendances](docs/openssf-baseline.md) · [Analyses OpenSSF Scorecard](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/scorecard.yml)
 
 Sur les 401 images du test expérimental, V12 atteint un taux d’erreur de
 33,54 % par caractère et de 79,68 % par mot. Les transcriptions demandent
@@ -32,6 +34,8 @@ La mention de copyright est © 2026 APEX.
 
 Les corpus, images, transcriptions, protocoles de données, poids, résultats
 archivés, articles et ressources tierces conservent leurs conditions propres.
+La [notice jointe aux versions V9 à V13](release-checksums/LICENSE.txt) précise
+la portée de MIT pour le code OCR original d’APEX dans les archives et leurs copies.
 La [fiche Zenodo V12](https://doi.org/10.5281/zenodo.25163095) identifie le code
 source archivé pour cette expérience.
 

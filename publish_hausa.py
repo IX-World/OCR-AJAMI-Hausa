@@ -8,12 +8,17 @@ from pathlib import Path
 
 from hausa_ocr import AUTHOR, SOURCE_REPOSITORY
 from hausa_ocr.metrics import UWER_DEFINITION
-from hausa_ocr.protocol import validate_partitions
+from hausa_ocr.protocol import archive_member, validate_partitions
 from hausa_ocr.training_history import write_epoch_report
 from prepare_hausa import sha256, write_json
 
 
 def load_run(run, require_group_disjoint=False):
+    if any(path.is_symlink() for path in run.iterdir()):
+        raise ValueError("Les fichiers de publication doivent se trouver dans le dossier du run.")
+    for folder in ("source", "evaluation_source"):
+        if any(path.is_symlink() for path in (run / folder).rglob("*")):
+            raise ValueError(f"Lien symbolique interdit dans les sources de publication : {folder}.")
     config = json.loads((run / "config.json").read_text(encoding="utf-8"))
     metrics = json.loads((run / "test_metrics.json").read_text(encoding="utf-8"))
     if config["version"] == "v13":
@@ -41,7 +46,7 @@ def load_run(run, require_group_disjoint=False):
     if sha256(run / "vocab.json") != config["vocab_sha256"]:
         raise ValueError("Vocabulaire modifie.")
     for name, expected in config["source_sha256"].items():
-        if sha256(run / "source" / name) != expected:
+        if sha256(archive_member(run / "source", name)) != expected:
             raise ValueError(f"Code source modifie : {name}")
     complete = load_complete_metrics(run, config, metrics)
     audit = load_split_audit(run, config, metrics)
@@ -68,7 +73,7 @@ def load_complete_metrics(run, config, test_metrics):
     source_folder = "source" if config["version"] == "v13" else "evaluation_source"
     hashes = config["source_sha256"] if config["version"] == "v13" else summary["evaluation_source_sha256"]
     for name, expected in hashes.items():
-        if sha256(run / source_folder / name) != expected:
+        if sha256(archive_member(run / source_folder, name)) != expected:
             raise ValueError(f"Code d'evaluation modifie : {name}")
     return summary
 

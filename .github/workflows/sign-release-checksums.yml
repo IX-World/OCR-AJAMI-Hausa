@@ -1,0 +1,141 @@
+name: Signer les sommes des releases GitHub
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Version GitHub, archive Zenodo ou instantané Hugging Face à signer
+        required: true
+        type: choice
+        options:
+          - v9-hausa-all-grouped-20261016
+          - v10-hausa-all-grouped-20261016
+          - v11-hausa-all-grouped-20261017
+          - v12-hausa-all-grouped-20261018
+          - v13-hausa-all-grouped-20261018
+          - zenodo-v12
+          - hf-v9
+          - hf-v10
+          - hf-v11
+          - hf-v12
+          - hf-v13
+          - hf-v10-legacy
+
+permissions: {}
+
+jobs:
+  sign:
+    if: >-
+      github.repository == 'IX-World/OCR-AJAMI-Hausa' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.repository.default_branch == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      SIGNER_IDENTITY: https://github.com/IX-World/OCR-AJAMI-Hausa/.github/workflows/sign-release-checksums.yml@refs/heads/main
+      SIGNER_ISSUER: https://token.actions.githubusercontent.com
+    steps:
+      - name: Récupérer le manifeste versionné
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            release-checksums
+            .github/scripts
+
+      - name: Vérifier les fichiers publics GitHub
+        if: inputs.release_tag != 'zenodo-v12' && !startsWith(inputs.release_tag, 'hf-')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+            echo "Tag de release invalide." >&2
+            exit 1
+          fi
+          manifest="$GITHUB_WORKSPACE/release-checksums/$RELEASE_TAG/SHA256SUMS"
+          expected_release="# https://github.com/$GITHUB_REPOSITORY/releases/tag/$RELEASE_TAG"
+          test "$(head -n 1 "$manifest")" = "$expected_release"
+          release_state="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --json tagName,isDraft,isPrerelease --jq '[.tagName, .isDraft, .isPrerelease] | @tsv')"
+          test "$release_state" = "$(printf '%s\tfalse\tfalse' "$RELEASE_TAG")"
+          source_commit="$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)"
+          test "$(sed -n '2p' "$manifest")" = "# Git commit $source_commit"
+
+          checksum_line='^[0-9a-f]{64}  ([A-Za-z0-9][A-Za-z0-9._-]*)$'
+          patterns=()
+          while IFS= read -r line; do
+            if [[ ! "$line" =~ $checksum_line ]]; then
+              echo "Entrée du manifeste invalide." >&2
+              exit 1
+            fi
+            patterns+=(--pattern "${BASH_REMATCH[1]}")
+          done < <(tail -n +3 "$manifest")
+          test "${#patterns[@]}" -gt 0
+
+          asset_dir="$(mktemp -d "$RUNNER_TEMP/ocr-release.XXXXXX")"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --dir "$asset_dir" "${patterns[@]}"
+          (cd "$asset_dir" && sha256sum --strict --check "$manifest")
+          mkdir release-signature
+          cp "$manifest" release-signature/SHA256SUMS
+
+      - name: Vérifier le dossier public Zenodo V12
+        if: inputs.release_tag == 'zenodo-v12'
+        shell: bash
+        run: |
+          manifest="$GITHUB_WORKSPACE/release-checksums/zenodo-v12/SHA256SUMS"
+          test "$(head -n 1 "$manifest")" = '# https://doi.org/10.5281/zenodo.25163095'
+          asset_dir="$(mktemp -d "$RUNNER_TEMP/ocr-zenodo.XXXXXX")"
+          asset='OCR-AJAMI-Hausa-V12-dossier-Zenodo.zip'
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+            --proto '=https' --proto-redir '=https' --output "$asset_dir/$asset" \
+            "https://zenodo.org/records/25163095/files/$asset?download=1"
+          (cd "$asset_dir" && sha256sum --strict --check "$manifest")
+          mkdir release-signature
+          cp "$manifest" release-signature/SHA256SUMS
+
+      - name: Installer Python pour les instantanés Hugging Face
+        if: startsWith(inputs.release_tag, 'hf-')
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Vérifier et hacher l’instantané public Hugging Face
+        if: startsWith(inputs.release_tag, 'hf-')
+        env:
+          HF_HUB_DISABLE_TELEMETRY: "1"
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+          HF_HUB_DISABLE_XET: "1"
+        shell: bash
+        run: |
+          python -m pip install --only-binary=:all: huggingface_hub==1.31.0
+          python .github/scripts/hf_release_checksums.py "$RELEASE_TAG" \
+            --cache-dir "$RUNNER_TEMP/ocr-hf" --output release-signature/SHA256SUMS
+
+      - name: Installer Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Signer le manifeste et vérifier la signature
+        working-directory: release-signature
+        shell: bash
+        run: |
+          cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
+          cosign verify-blob --bundle SHA256SUMS.sigstore.json \
+            --certificate-identity "$SIGNER_IDENTITY" \
+            --certificate-oidc-issuer "$SIGNER_ISSUER" \
+            SHA256SUMS
+
+      - name: Conserver le manifeste signé
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-checksums-${{ inputs.release_tag }}
+          path: |
+            release-signature/SHA256SUMS
+            release-signature/SHA256SUMS.sigstore.json
+          if-no-files-found: error

@@ -23,11 +23,11 @@ from publish_hausa import load_run
 
 
 class ProtocolTests(unittest.TestCase):
-    def test_github_client_authenticates_once_and_closes_on_wrong_account(self):
+    def test_github_client_accepts_the_two_maintainers_and_rejects_other_accounts(self):
         import httpx
         from publish_github_release import github_client
         client_class = httpx.Client
-        for login in ("IX-World", "another-account"):
+        for login in ("IX-World", "Ahmed227-is", "another-account"):
             clients = []
             def make_client(**kwargs):
                 kwargs["transport"] = httpx.MockTransport(lambda request: httpx.Response(200, json={"login": login}))
@@ -35,7 +35,7 @@ class ProtocolTests(unittest.TestCase):
                 clients.append(client)
                 return client
             with self.subTest(login=login), patch.dict("os.environ", {"GH_TOKEN": "mock-token"}), patch("publish_github_release.httpx.Client", side_effect=make_client):
-                if login == "IX-World":
+                if login in ("IX-World", "Ahmed227-is"):
                     with github_client() as client:
                         self.assertFalse(client.is_closed)
                         self.assertEqual(client.get("https://api.github.com/user").json()["login"], login)
@@ -197,6 +197,19 @@ class ProtocolTests(unittest.TestCase):
                 siblings[0].lfs.sha256 = "corrupt"
                 with self.assertRaisesRegex(ValueError, "Empreinte distante incorrecte : best_cer.pt"):
                     publish_package(root, repo)
+
+    def test_protocol_rejects_invalid_image_metadata(self):
+        cases = (
+            ({"file_name": "metadata.txt"}, "Nom d’image PNG invalide"),
+            ({"width": 80, "height": 0}, "Dimensions d’image incompatibles"),
+            ({"transcript": 34}, "Transcription attendue"),
+        )
+        for changes, message in cases:
+            with self.subTest(changes=changes):
+                row = {"file_name": "line.png", "partition": "train", "pixel_sha256": "fixture",
+                       "width": 80, "height": 40, "transcript": "da", **changes}
+                with self.assertRaisesRegex(ValueError, message):
+                    validate_partitions({"train": [row], "validation": [], "test": []}, {})
 
     def test_group_split_rejects_shared_sources_and_writer_links(self):
         rows = {part:[{"partition":"test" if part=="test" else "train", "file_name":f"{part}.png", "pixel_sha256":part, "source":source, "group_id":group}] for part,source,group in (("train","8","g8"),("validation","9","g9"),("test","1","g12"))}

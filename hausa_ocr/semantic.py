@@ -34,6 +34,8 @@ def require_frozen_split(report):
 
 
 def validate_context(value):
+    if not isinstance(value, dict):
+        raise ValueError("Description du contexte attendue sous forme d'objet JSON.")
     if set(value) - CONTEXT_FIELDS:
         raise ValueError(f"Champs de contexte inconnus : {set(value) - CONTEXT_FIELDS}")
     result = dict(value)
@@ -57,14 +59,18 @@ def validate_context(value):
 
 def load_context(path, sources):
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
-    if raw.get("schema_version") != 1 or raw.get("calendar") != "CE":
+    if (not isinstance(raw, dict) or type(raw.get("schema_version")) is not int
+            or raw["schema_version"] != 1 or raw.get("calendar") != "CE"):
         raise ValueError("Contexte attendu : schema_version=1, calendar=CE.")
-    defaults = validate_context(raw["defaults"])
-    if not isinstance(raw.get("sources"), dict) or set(raw["sources"]) - set(sources):
+    defaults = validate_context(raw.get("defaults"))
+    overrides = raw.get("sources")
+    if not isinstance(overrides, dict) or set(overrides) - set(sources):
         raise ValueError("Identifiant de source inconnu dans le fichier de contexte.")
     resolved = {}
     for source in sorted(sources):
-        override = raw["sources"].get(source, {})
+        override = overrides.get(source, {})
+        if not isinstance(override, dict):
+            raise ValueError(f"Contexte de source {source} attendu sous forme d'objet JSON.")
         if override and not override.get("evidence"):
             raise ValueError(f"Une modification du contexte de source {source} exige sa propre evidence.")
         resolved[source] = validate_context(dict(defaults, **override))

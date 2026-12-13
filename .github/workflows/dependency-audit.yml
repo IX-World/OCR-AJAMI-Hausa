@@ -8,6 +8,8 @@ on:
       - '.github/workflows/tests.yml'
       - 'requirements-hausa.txt'
       - 'requirements-v13-semantic.txt'
+      - 'prepare_v13_semantics.py'
+      - 'preparer_v13.cmd'
   workflow_dispatch:
   schedule:
     - cron: '23 6 * * 1'
@@ -44,11 +46,10 @@ jobs:
           python -m pip install --only-binary=:all: pip-audit==2.10.1
           python -m pip_audit --strict --vulnerability-service osv --disable-pip --no-deps -r "$RUNNER_TEMP/ocr-audit.txt"
 
-  audit-v13-archive:
-    name: Audit OSV de la recette historique V13
-    if: github.event_name != 'pull_request'
+  audit-v13:
+    name: Audit OSV de la preparation V13
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Recuperer le manifeste V13
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -62,7 +63,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Auditer les versions declarees pour V13
+      - name: Resoudre les dependances CPU de la preparation V13
+        run: |
+          python -m pip install --only-binary=:all: -r requirements-v13-semantic.txt Pillow==13.0.0
+          python -m pip install --only-binary=:all: torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip freeze | sed -E 's/^(torch==[^+]+)\+cpu$/\1/' > "$RUNNER_TEMP/ocr-v13-audit.txt"
+
+      - name: Auditer toutes les dependances resolues de V13
         run: |
           python -m pip install --only-binary=:all: pip-audit==2.10.1
-          python -m pip_audit --strict --vulnerability-service osv --disable-pip --no-deps -r requirements-v13-semantic.txt
+          python -m pip_audit --strict --vulnerability-service osv --disable-pip --no-deps -r "$RUNNER_TEMP/ocr-v13-audit.txt"
