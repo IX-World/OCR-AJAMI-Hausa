@@ -4,10 +4,13 @@ import json
 import math
 import random
 import unicodedata
+import warnings
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from PIL import Image
+
+from hausa_ocr.protocol import MAX_LINE_WIDTH, dataset_image_path
 
 REVISION = "1fb85fa070b6cf6432f1d45d21f78851d57f8944"
 PATH_FIXES = {
@@ -35,9 +38,13 @@ def read_rows(path):
 
 
 def pixel_hash(path):
-    with Image.open(path) as image:
-        image = image.convert("L")
-        return hashlib.sha256(str(image.size).encode("ascii") + image.tobytes()).hexdigest()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", Image.DecompressionBombWarning)
+        with Image.open(path, formats=("PNG",)) as original:
+            if original.width * 96 > MAX_LINE_WIDTH * original.height:
+                raise ValueError("Image trop large pour la hauteur de ligne OCR.")
+            image = original.convert("L")
+            return hashlib.sha256(str(image.size).encode("ascii") + image.tobytes()).hexdigest()
 
 
 def corrected_rows(rows):
@@ -117,7 +124,7 @@ def prepare(dataset, output, ratio=0.1, seed=42):
     for partition, rows in (("train", clean), ("test", public_test)):
         values = []
         for row in rows:
-            image_path = dataset / "data" / partition / row["file_name"]
+            image_path = dataset_image_path(dataset, partition, row["file_name"])
             if not image_path.is_file():
                 raise FileNotFoundError(image_path)
             value = dict(row, partition=partition, transcript=unicodedata.normalize("NFC", row["transcript"]))

@@ -18,7 +18,7 @@ from hausa_ocr.data import LineDataset, WidthSampler, collate, decode, edit_dist
 from hausa_ocr.models import build_model
 from hausa_ocr.metrics import UWER_DEFINITION, normalize_uwer
 from hausa_ocr.reporting import append_history, cer_trend, print_epoch_report
-from hausa_ocr.protocol import validate_partitions
+from hausa_ocr.protocol import dataset_image_path, validate_partitions
 from prepare_hausa import sha256, write_json
 
 
@@ -43,7 +43,7 @@ def load_protocol(dataset, protocol):
         if len(rows) != report["counts"][part]:
             raise ValueError("Effectif du split modifie.")
         for row in rows:
-            path = dataset / "data" / row["partition"] / row["file_name"]
+            path = dataset_image_path(dataset, row["partition"], row["file_name"])
             if sha256(path) != row["file_sha256"]:
                 raise ValueError(f"Image modifiee depuis la preparation : {path}")
     return splits, vocab, report

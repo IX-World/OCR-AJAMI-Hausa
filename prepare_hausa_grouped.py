@@ -6,7 +6,7 @@ import shutil
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from hausa_ocr.protocol import validate_partitions
+from hausa_ocr.protocol import dataset_image_path, validate_partitions
 from prepare_hausa import sha256, write_json
 
 
@@ -53,7 +53,7 @@ def prepare(dataset, base_protocol, output, all_images=False):
     rows = {part: [dict(row, group_id=mapping[str(row["source"])]) for row in entries] for part, entries in old.items()}
     for entries in rows.values():
         for row in entries:
-            path = dataset / "data" / row["partition"] / row["file_name"]
+            path = dataset_image_path(dataset, row["partition"], row["file_name"])
             if sha256(path) != row["file_sha256"]:
                 raise ValueError(f"Image modifiee : {path}")
     test_groups = {r["group_id"] for r in rows["test"]}

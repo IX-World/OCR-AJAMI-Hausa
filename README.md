@@ -8,7 +8,7 @@ Ce dépôt rassemble le code, les poids et les résultats d’expériences de
 reconnaissance de texte sur des manuscrits haoussa en écriture ajami.
 
 - [Corpus d’images et de transcriptions](https://huggingface.co/datasets/IntelligenceResearchLab/Hausa)
-- [Poids et résultats de l’expérience V12](https://github.com/IX-World/OCR-AJAMI-Hausa/releases/tag/v12-hausa-all-grouped-20261018)
+- [Poids et résultats de l’expérience V12](https://github.com/IX-World/OCR-AJAMI-Hausa/releases/tag/v12-hausa-all-grouped-20261018) · [Vérifier les signatures des versions](docs/release-verification.md)
 - [Protocole d’évaluation par manuscrit](README_HAUSA_GROUPED_20261016.md)
 - [Lancer les tests sur CPU](#démarrer-en-local) · [Contribuer](CONTRIBUTING.md)
 - [Prise en main, architecture et sécurité](docs/architecture-security.md) · [Feuille de route](ROADMAP.md)
