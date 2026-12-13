@@ -1,0 +1,6 @@
+target-version = "py312"
+include = ["*.py", "*.pyi"]
+extend-exclude = ["models"]
+
+[lint]
+select = ["F63", "F7", "F82", "S102", "S307", "S602"]

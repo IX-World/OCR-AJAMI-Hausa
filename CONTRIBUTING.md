@@ -4,6 +4,8 @@ Les corrections de documentation, les cas de test et les améliorations du code 
 
 ## Signaler un problème
 
+Si le problème concerne la sécurité, utilisez la [procédure de signalement privé](SECURITY.md).
+
 [Ouvrez une issue](https://github.com/IX-World/OCR-AJAMI-Hausa/issues/new) avec les informations suivantes.
 
 - Version du projet ou commit, système d’exploitation, versions de Python et de PyTorch.
@@ -15,7 +17,20 @@ Utilisez des exemples que vous avez le droit de partager. Retirez les données p
 ## Proposer une correction
 
 1. Préparez une branche ou un fork à partir de `main`. Gardez une modification cohérente par pull request.
-2. Lancez les [vérifications CPU](README.md#démarrer-en-local) pour les changements de code. Un test synthétique est adapté pour reproduire une régression.
+2. Lancez les [vérifications CPU](README.md#démarrer-en-local) pour les changements de code. Un test synthétique est adapté pour reproduire une régression. Pour une fonctionnalité majeure, ajoutez des tests automatisés couvrant le comportement introduit.
 3. Ouvrez une pull request vers `main` et décrivez le problème, la correction et les vérifications effectuées. Si une issue existe, liez-la à votre pull request.
 
 Le [workflow de tests OCR](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml) publie le résultat de la vérification automatique.
+
+## Analyse statique et préparation d’une version
+
+Dans le même environnement Python que les tests, installez et lancez Ruff depuis la racine du dépôt.
+
+```sh
+python -m pip install --only-binary=:all: --no-deps ruff==0.17.7
+python -m ruff check --no-cache --statistics .
+```
+
+Les règles sont définies dans [`ruff.toml`](ruff.toml). Les copies historiques du code dans `models/` sont exclues de ce contrôle.
+
+Avant une version majeure, exécutez le [workflow de vérification](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml) sur la branche qui contient le commit candidat. Vérifiez que le journal correspond à ce commit et que l’analyse statique et les tests se terminent avec succès. Corrigez les problèmes confirmés avant la publication.
