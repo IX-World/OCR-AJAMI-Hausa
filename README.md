@@ -8,6 +8,7 @@ reconnaissance de texte sur des manuscrits haoussa en écriture ajami.
 - [Corpus d’images et de transcriptions](https://huggingface.co/datasets/IntelligenceResearchLab/Hausa)
 - [Poids et résultats de l’expérience V12](https://github.com/IX-World/OCR-AJAMI-Hausa/releases/tag/v12-hausa-all-grouped-20261018)
 - [Protocole d’évaluation par manuscrit](README_HAUSA_GROUPED_20261016.md)
+- [Lancer les tests sur CPU](#démarrer-en-local) · [Contribuer](CONTRIBUTING.md)
 
 Sur les 401 images du test expérimental, V12 atteint un taux d’erreur de
 33,54 % par caractère et de 79,68 % par mot. Les transcriptions demandent
@@ -18,9 +19,42 @@ une vérification humaine.
 - Samy Ouzerrout et Idriss Saadallah (2025). [Réhabiliter l’écriture Ajami : un levier technologique pour l’alphabétisation en Afrique](https://aclanthology.org/2025.jeptalnrecital-recital.14/). RJCRI–RECITAL, p. 253–267. L’article présente le corpus multilingue AjamiXTranslit.
 - Idriss Saadallah et Samy Ouzerrout (2026). [Reading Between Scripts: Direct Cross-Script Recognition and Error Analysis of Hausa Ajami Manuscripts](https://openreview.net/forum?id=v3tQ0MlN0o). [Accepté à AfriLang AI 2026](https://afrilangai.github.io/accepted-papers/). L’étude analyse les erreurs de reconnaissance sur des manuscrits haoussa transcrits en alphabet latin.
 
-## Vérifier le code
+## Démarrer en local
 
-GitHub Actions exécute les tests unitaires et le parcours synthétique sur CPU à chaque pull request vers `main` et après chaque mise à jour de `main`. Les tests n’ont besoin ni du corpus, ni d’un checkpoint externe, ni d’un GPU.
+Les commandes ci-dessous exécutent la vérification CPU du dépôt sur Linux ou Windows avec **Python 3.12**. Le parcours synthétique vérifie l’entraînement, la reprise et l’évaluation avec six images générées pendant le test.
+
+Récupérez les sources nécessaires aux vérifications.
+
+```sh
+git clone --filter=blob:none --sparse https://github.com/IX-World/OCR-AJAMI-Hausa.git
+cd OCR-AJAMI-Hausa
+git sparse-checkout set hausa_ocr configs tests
+```
+
+Créez et activez un environnement virtuel. Sous Linux, utilisez ces commandes dans le terminal.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+```
+
+Sous Windows, utilisez l’Invite de commandes.
+
+```bat
+py -3.12 -m venv .venv
+.venv\Scripts\activate.bat
+```
+
+Dans l’environnement activé, installez les dépendances et lancez les vérifications.
+
+```sh
+python -m pip install -r requirements-hausa.txt
+python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+python -m unittest discover -s tests -p "test_*.py"
+python tests/synthetic_roundtrip.py
+```
+
+[GitHub Actions](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml) exécute ces vérifications sur les pull requests vers `main` et après chaque mise à jour de `main`. Les [essais V14 sur le corpus](README_V14.md) disposent de leur propre guide.
 
 ## V14 — quatre essais depuis les mêmes poids V12
 
