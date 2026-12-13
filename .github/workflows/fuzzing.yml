@@ -1,0 +1,42 @@
+name: OCR property fuzzing
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '41 3 * * 4'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  properties:
+    name: Atheris (OCR)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout OCR code and tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            hausa_ocr
+            tests
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install verified test dependency
+        run: |
+          python -m pip install --only-binary=:all: --no-deps --require-hashes -r tests/requirements-fuzz.txt
+      - name: Check synthetic transcriptions and CTC probabilities
+        env:
+          PYTHONPATH: .
+          RUNS: ${{ github.event_name == 'schedule' && '100000' || '10000' }}
+          SEED: ${{ github.event_name == 'schedule' && github.run_number || '20261214' }}
+        run: |
+          echo "Atheris seed=$SEED runs=$RUNS" >> "$GITHUB_STEP_SUMMARY"
+          python tests/fuzz_ocr.py -runs="$RUNS" -seed="$SEED" -max_len=64

@@ -22,6 +22,19 @@ Utilisez des exemples que vous avez le droit de partager. Retirez les données p
 
 Le [workflow de tests OCR](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml) publie le résultat de la vérification automatique.
 
+## Tests génératifs de l’OCR
+
+Les [propriétés OCR](tests/test_ocr_properties.py) comparent la normalisation des transcriptions à une table de correspondance explicite et les probabilités du décodeur CTC à l’énumération de tous les alignements sur quatre pas au maximum. Les cas déterministes font partie de la suite CPU. Ces tests utilisent uniquement des exemples synthétiques, sans poids ni corpus.
+
+Le [workflow Atheris](.github/workflows/fuzzing.yml) exécute 10 000 essais à graine fixe sur les PR et sur `main`, puis 100 000 essais avec une nouvelle graine chaque jeudi. Pour reproduire une exécution sous Linux x86-64 avec Python 3.12, depuis la racine dans un environnement virtuel dédié, reprendre la graine et le nombre d’essais du résumé GitHub Actions.
+
+```sh
+python -m pip install --only-binary=:all: --no-deps --require-hashes -r tests/requirements-fuzz.txt
+PYTHONPATH=. python tests/fuzz_ocr.py -runs=10000 -seed=20261214 -max_len=64
+```
+
+En cas d’écart, conserver le cas synthétique minimal qui reproduit la différence et l’ajouter aux tests déterministes avant de corriger le calcul.
+
 ## Style Python
 
 Les contributions Python doivent suivre la [PEP 8](https://peps.python.org/pep-0008/). Utilisez quatre espaces pour l’indentation, un module par ligne d’import simple et des noms explicites en `snake_case` pour les fonctions et variables. Attrapez les exceptions précisément. Ruff contrôle en CI les règles de style et de sécurité activées dans [`ruff.toml`](ruff.toml).
