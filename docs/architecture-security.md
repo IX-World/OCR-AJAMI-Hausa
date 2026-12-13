@@ -40,6 +40,12 @@ Chargez uniquement les checkpoints issus d’un entraînement que vous contrôle
 
 Exécutez l’OCR sans privilèges administrateur. Pour analyser des entrées reçues de tiers, utilisez un environnement isolé sans secrets ni accès aux données sensibles. La validation générale des entrées non fiables et la signature des artefacts sont des chantiers de durcissement. Le chemin documenté ici reste celui des corpus et des checkpoints de confiance.
 
+## Surveillance des dépendances
+
+Le [workflow d’audit OSV](../.github/workflows/dependency-audit.yml) examine les dépendances installées du parcours CPU en CI. Il s’exécute aux changements des manifestes et chaque semaine. Les mainteneurs examinent les avis, vérifient les usages touchés et testent les mises à jour avec le parcours CPU.
+
+Le même workflow examine chaque semaine les versions directes de la [recette V13 historique](../requirements-v13-semantic.txt) dans un contrôle distinct. Cette recette sert à reproduire les expériences. Les avis qui la concernent restent visibles dans les résultats. Jusqu’à la validation d’une recette mise à jour, réservez cet environnement ancien aux données de confiance, dans un espace isolé sans jetons.
+
 ## Dossier d’assurance
 
 | Frontière de confiance | Risque | Contrôle en place et preuve |
