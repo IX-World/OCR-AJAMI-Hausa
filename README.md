@@ -1,5 +1,7 @@
 # OCR AJAMI Hausa — IX-World
 
+[![Tests OCR](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml)
+
 Ce dépôt rassemble le code, les poids et les résultats d’expériences de
 reconnaissance de texte sur des manuscrits haoussa en écriture ajami.
 
@@ -15,6 +17,10 @@ une vérification humaine.
 
 - Samy Ouzerrout et Idriss Saadallah (2025). [Réhabiliter l’écriture Ajami : un levier technologique pour l’alphabétisation en Afrique](https://aclanthology.org/2025.jeptalnrecital-recital.14/). RJCRI–RECITAL, p. 253–267. L’article présente le corpus multilingue AjamiXTranslit.
 - Idriss Saadallah et Samy Ouzerrout (2026). [Reading Between Scripts: Direct Cross-Script Recognition and Error Analysis of Hausa Ajami Manuscripts](https://openreview.net/forum?id=v3tQ0MlN0o). [Accepté à AfriLang AI 2026](https://afrilangai.github.io/accepted-papers/). L’étude analyse les erreurs de reconnaissance sur des manuscrits haoussa transcrits en alphabet latin.
+
+## Vérifier le code
+
+GitHub Actions exécute les tests unitaires et le parcours synthétique sur CPU à chaque pull request vers `main` et après chaque mise à jour de `main`. Les tests n’ont besoin ni du corpus, ni d’un checkpoint externe, ni d’un GPU.
 
 ## V14 — quatre essais depuis les mêmes poids V12
 
