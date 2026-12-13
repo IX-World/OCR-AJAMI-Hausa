@@ -22,6 +22,12 @@ Utilisez des exemples que vous avez le droit de partager. Retirez les données p
 
 Le [workflow de tests OCR](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml) publie le résultat de la vérification automatique.
 
+## Style Python
+
+Les contributions Python doivent suivre la [PEP 8](https://peps.python.org/pep-0008/). Utilisez quatre espaces pour l’indentation, un module par ligne d’import simple et des noms explicites en `snake_case` pour les fonctions et variables. Attrapez les exceptions précisément. Ruff contrôle en CI les règles de style et de sécurité activées dans [`ruff.toml`](ruff.toml).
+
+Respectez le [code de conduite](CODE_OF_CONDUCT.md). La [gouvernance](GOVERNANCE.md) indique qui traite les contributions et les versions.
+
 ## Analyse statique et préparation d’une version
 
 Dans le même environnement Python que les tests, installez et lancez Ruff depuis la racine du dépôt.

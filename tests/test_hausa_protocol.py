@@ -154,24 +154,49 @@ class ProtocolTests(unittest.TestCase):
 
     def test_hub_publication_verifies_remote_hashes(self):
         from publish_hausa import publish_package
+        repo = "IX-World/synthetic-do-not-publish"
+        revision = "0" * 39 + "1"
         with tempfile.TemporaryDirectory(prefix="hub-fixture-", dir=Path(__file__).parent) as folder:
-            root = Path(folder)
-            self.assertEqual(root.resolve().parent, Path(__file__).resolve().parent)
+            root = Path(folder) / "package"
+            root.mkdir()
             (root / "best_cer.pt").write_bytes(b"synthetic fixture, not model weights")
             weight_hash = hashlib.sha256((root / "best_cer.pt").read_bytes()).hexdigest()
             manifest = {"author": "IX-World", "version": "v9", "files": {"best_cer.pt": weight_hash}}
-            (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
-            blob = (root / "manifest.json").read_bytes()
-            siblings = [SimpleNamespace(rfilename="best_cer.pt", lfs=SimpleNamespace(sha256=weight_hash)), SimpleNamespace(rfilename="manifest.json", lfs=None, blob_id=hashlib.sha1(b"blob " + str(len(blob)).encode() + b"\0" + blob).hexdigest())]
+            manifest_data = json.dumps(manifest).encode("utf-8")
+            (root / "manifest.json").write_bytes(manifest_data)
+            remote_manifest = Path(folder) / "remote-manifest.json"
+            remote_manifest.write_bytes(manifest_data)
+            siblings = [
+                SimpleNamespace(rfilename="best_cer.pt", lfs=SimpleNamespace(sha256=weight_hash)),
+                SimpleNamespace(rfilename="manifest.json", lfs=None),
+            ]
+            receipt_path = Path(folder) / "receipt.json"
             with patch("publish_hausa.load_run"), patch("huggingface_hub.HfApi") as factory, contextlib.redirect_stdout(io.StringIO()):
                 api = factory.return_value
-                api.upload_folder.return_value = SimpleNamespace(oid="synthetic", commit_url="https://example.invalid/synthetic")
+                api.upload_folder.return_value = SimpleNamespace(oid=revision, commit_url="https://example.invalid/synthetic")
                 api.model_info.return_value = SimpleNamespace(private=False, siblings=siblings)
-                receipt = publish_package(root, "IX-World/synthetic-do-not-publish")
+                api.hf_hub_download.return_value = str(remote_manifest)
+
+                remote_manifest.write_bytes(b"unexpected response")
+                with self.assertRaisesRegex(ValueError, "Empreinte distante incorrecte : manifest.json"):
+                    publish_package(root, repo, receipt_path)
+                self.assertFalse(receipt_path.exists())
+                api.hf_hub_download.assert_called_once_with(
+                    repo_id=repo,
+                    filename="manifest.json",
+                    repo_type="model",
+                    revision=revision,
+                    force_download=True,
+                )
+
+                remote_manifest.write_bytes(manifest_data)
+                receipt = publish_package(root, repo, receipt_path)
                 self.assertEqual(receipt["verified_files"], 2)
+                self.assertEqual(json.loads(receipt_path.read_text(encoding="utf-8")), receipt)
+
                 siblings[0].lfs.sha256 = "corrupt"
-                with self.assertRaises(ValueError):
-                    publish_package(root, "IX-World/synthetic-do-not-publish")
+                with self.assertRaisesRegex(ValueError, "Empreinte distante incorrecte : best_cer.pt"):
+                    publish_package(root, repo)
 
     def test_group_split_rejects_shared_sources_and_writer_links(self):
         rows = {part:[{"partition":"test" if part=="test" else "train", "file_name":f"{part}.png", "pixel_sha256":part, "source":source, "group_id":group}] for part,source,group in (("train","8","g8"),("validation","9","g9"),("test","1","g12"))}

@@ -11,6 +11,8 @@ reconnaissance de texte sur des manuscrits haoussa en écriture ajami.
 - [Poids et résultats de l’expérience V12](https://github.com/IX-World/OCR-AJAMI-Hausa/releases/tag/v12-hausa-all-grouped-20261018)
 - [Protocole d’évaluation par manuscrit](README_HAUSA_GROUPED_20261016.md)
 - [Lancer les tests sur CPU](#démarrer-en-local) · [Contribuer](CONTRIBUTING.md)
+- [Prise en main, architecture et sécurité](docs/architecture-security.md) · [Feuille de route](ROADMAP.md)
+- [Gouvernance](GOVERNANCE.md) · [Code de conduite](CODE_OF_CONDUCT.md) · [Politique de sécurité](SECURITY.md)
 
 Sur les 401 images du test expérimental, V12 atteint un taux d’erreur de
 33,54 % par caractère et de 79,68 % par mot. Les transcriptions demandent
