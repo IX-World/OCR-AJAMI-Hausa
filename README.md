@@ -13,6 +13,7 @@ reconnaissance de texte sur des manuscrits haoussa en écriture ajami.
 - [Lancer les tests sur CPU](#démarrer-en-local) · [Contribuer](CONTRIBUTING.md)
 - [Prise en main, architecture et sécurité](docs/architecture-security.md) · [Feuille de route](ROADMAP.md)
 - [Gouvernance](GOVERNANCE.md) · [Code de conduite](CODE_OF_CONDUCT.md) · [Politique de sécurité](SECURITY.md)
+- [Contrôles de sécurité et dépendances](docs/openssf-baseline.md) · [Analyses OpenSSF Scorecard](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/scorecard.yml)
 
 Sur les 401 images du test expérimental, V12 atteint un taux d’erreur de
 33,54 % par caractère et de 79,68 % par mot. Les transcriptions demandent
@@ -32,6 +33,8 @@ La mention de copyright est © 2026 APEX.
 
 Les corpus, images, transcriptions, protocoles de données, poids, résultats
 archivés, articles et ressources tierces conservent leurs conditions propres.
+La [notice jointe aux versions V9 à V13](release-checksums/LICENSE.txt) précise
+la portée de MIT pour le code OCR original d’APEX dans les archives et leurs copies.
 La [fiche Zenodo V12](https://doi.org/10.5281/zenodo.25163095) identifie le code
 source archivé pour cette expérience.
 

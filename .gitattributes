@@ -39,3 +39,4 @@ README_HAUSA_20261015.md text eol=lf
 *.cmd text eol=crlf
 .github/workflows/publish-hausa-model.yml text eol=lf
 .github/scripts/unpack_hausa.py text eol=lf
+release-checksums/LICENSE.txt text eol=lf

@@ -1,6 +1,8 @@
 # Vérifier les fichiers des releases GitHub
 
-La signature Sigstore couvre le fichier SHA256SUMS d’une version précise. Ce manifeste contient les empreintes des fichiers ajoutés par le projet à cette release, dont les archives de modèles et leurs résultats. Les deux premières lignes identifient la release GitHub et le commit de son tag. Les entrées SHA-256 couvrent les fichiers ajoutés par le projet sur GitHub.
+La signature Sigstore couvre le fichier SHA256SUMS d’une version précise. Ses deux premières lignes identifient la release GitHub et le commit de son tag. Chaque ligne suivante donne l’empreinte d’un fichier, notamment celle de l’archive du modèle.
+
+La [notice LICENSE.txt](../release-checksums/LICENSE.txt) a été jointe ultérieurement aux cinq versions GitHub V9 à V13. Elle figure à côté des archives. Les manifestes signés d’origine restent inchangés et ne couvrent que les fichiers qu’ils énumèrent. Pour la notice, comparez le SHA-256 du téléchargement avec celui de la copie versionnée, `a7c3a381a4a26af8bd21713771a295463528eeaee9bac4a65e773a13f9fe6595`.
 
 ## Vérification d’un téléchargement
 
