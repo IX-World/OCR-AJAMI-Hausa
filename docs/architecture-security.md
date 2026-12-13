@@ -48,6 +48,14 @@ Le [workflow d’audit OSV](../.github/workflows/dependency-audit.yml) examine l
 
 Le même workflow résout et examine chaque semaine les dépendances directes et transitives de la [préparation V13 sur CPU](../requirements-v13-semantic.txt). L’audit s’exécute aussi lors d’une modification des dépendances ou de l’entrée de préparation. La révision du run V13 publié conserve les versions historiques utilisées pour ses résultats.
 
+## Validation des fichiers entrants
+
+- Les partitions train, validation et test contrôlent les noms PNG, les dimensions déclarées et la provenance. La préparation et l’entraînement résolvent chaque image sous le dossier de sa partition. La préparation attend un PNG décodable et borne la largeur de ligne OCR.
+- L’inférence V13 contrôle les empreintes des fichiers, la structure du vocabulaire et du split, le contexte documentaire et les dimensions de l’image avant de charger le checkpoint.
+- La publication contrôle les noms et tailles des entrées ZIP, les empreintes déclarées et les collisions de chemins. Les sources d’entraînement et d’évaluation utilisées pour le paquet doivent rester dans leur dossier, avec des fichiers ordinaires.
+
+Les contrôles sont exercés sur des entrées synthétiques dans [les tests du protocole](../tests/test_hausa_protocol.py), [les tests d’inférence V13](../tests/test_infer_v13.py) et [les tests de préparation des releases](../tests/test_ocr_release_tools.py).
+
 ## Dossier d’assurance
 
 | Frontière de confiance | Risque | Contrôle en place et preuve |

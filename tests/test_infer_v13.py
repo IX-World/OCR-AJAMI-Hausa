@@ -29,7 +29,8 @@ class InferV13Tests(unittest.TestCase):
         self.archived_source.write_text("Synthetic checkpoint fixture.\n", encoding="utf-8")
         self.vocab = {"<BLANK>": 0, "<UNK>": 1, "d": 2}
         self.write_json("vocab.json", self.vocab)
-        self.write_json("split.json", {"train": [{"source": "manuscript"}]})
+        self.split = {part: [{"source": "manuscript"}] for part in ("train", "validation", "test")}
+        self.write_json("split.json", self.split)
         self.write_json("context.json", {
             "calendar": "CE", "schema_version": 1,
             "defaults": {"language": "ha", "evidence": "Synthetic fixture"},
@@ -40,7 +41,7 @@ class InferV13Tests(unittest.TestCase):
         self.config = {
             "version": "v13", "source_sha256": {self.archived_source.name: sha256(self.archived_source)},
             "vocab_sha256": sha256(self.root / "vocab.json"), "resolved_context_sha256": digest(contexts),
-            "context_schema": schema,
+            "split_sha256": sha256(self.root / "split.json"), "context_schema": schema,
         }
         self.write_json("config.json", self.config)
         with torch.random.fork_rng(devices=[]), torch.no_grad():
@@ -100,8 +101,35 @@ class InferV13Tests(unittest.TestCase):
 
     def test_rejects_lines_too_wide_to_resize(self):
         Image.new("L", (180, 1)).save(self.image)
-        with self.assertRaisesRegex(ValueError, "Image trop large"):
+        with patch("torch.load") as load, self.assertRaisesRegex(ValueError, "Image trop large"):
             self.infer()
+        load.assert_not_called()
+
+    def test_requires_the_frozen_split_even_if_documentary_sources_are_unchanged(self):
+        self.write_json("split.json", {**self.split, "train": [{"source": "manuscript", "note": "changed"}]})
+        with patch("torch.load") as load, self.assertRaisesRegex(ValueError, "Split V13 modifie"):
+            self.infer()
+        load.assert_not_called()
+
+    def test_checks_hashed_split_and_vocabulary_structures(self):
+        invalid_split = {**self.split, "test": [{"source": ""}]}
+        self.write_json("split.json", invalid_split)
+        self.write_json("config.json", {**self.config, "split_sha256": sha256(self.root / "split.json")})
+        with self.assertRaisesRegex(ValueError, "Source documentaire invalide"):
+            self.infer()
+
+        self.write_json("split.json", self.split)
+        self.write_json("vocab.json", {**self.vocab, "d": 1})
+        self.write_json("config.json", {**self.config, "vocab_sha256": sha256(self.root / "vocab.json")})
+        with self.assertRaisesRegex(ValueError, "Vocabulaire CTC invalide"):
+            self.infer()
+
+    def test_checks_schema_against_training_metadata_before_loading_checkpoint(self):
+        wrong_schema = {**self.config["context_schema"], "localities": [None, "other"]}
+        self.write_json("config.json", {**self.config, "context_schema": wrong_schema})
+        with patch("torch.load") as load, self.assertRaisesRegex(ValueError, "Schema contextuel V13"):
+            self.infer()
+        load.assert_not_called()
 
 
 if __name__ == "__main__":

@@ -10,7 +10,10 @@ from pathlib import Path
 from urllib.parse import quote
 
 import httpx
-from hausa_ocr.protocol import validate_partitions
+from hausa_ocr.protocol import archive_path_parts, validate_partitions
+
+
+RELEASE_MAINTAINERS = {"ix-world", "ahmed227-is"}
 
 
 @contextmanager
@@ -25,8 +28,8 @@ def github_client():
     with httpx.Client(headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}, timeout=httpx.Timeout(600, connect=30)) as client:
         response = client.get("https://api.github.com/user")
         response.raise_for_status()
-        if response.json()["login"] != "IX-World":
-            raise ValueError("Cette publication doit etre effectuee par IX-World.")
+        if response.json()["login"].casefold() not in RELEASE_MAINTAINERS:
+            raise ValueError("Cette publication exige un mainteneur GitHub autorisé du dépôt OCR.")
         yield client
 
 
@@ -36,13 +39,25 @@ def publish(args):
     if not args.asset.is_file() or args.asset.suffix != ".zip":
         raise ValueError("L'asset doit etre un package ZIP verifie.")
     with zipfile.ZipFile(args.asset) as archive:
+        entries = archive.infolist()
+        files = {entry.filename for entry in entries}
+        if len({name.casefold() for name in files}) != len(entries):
+            raise ValueError("Chemins en double dans l’archive de publication.")
+        for entry in entries:
+            archive_path_parts(entry.filename)
+            if entry.file_size > 2_000_000_000:
+                raise ValueError("Fichier trop volumineux dans l’archive de publication.")
+        if sum(entry.file_size for entry in entries) > 4_000_000_000:
+            raise ValueError("Archive de publication trop volumineuse.")
+        if "manifest.json" not in files:
+            raise ValueError("Manifeste absent de l’archive de publication.")
         manifest = json.loads(archive.read("manifest.json"))
-        files = set(archive.namelist())
         if manifest["author"] != "IX-World" or manifest["version"] not in ("v9", "v10", "v11", "v12", "v13") or files != set(manifest["files"]) | {"manifest.json"}:
             raise ValueError("Contenu ou attribution du package incorrect.")
         for name, expected in manifest["files"].items():
-            if hashlib.sha256(archive.read(name)).hexdigest() != expected:
-                raise ValueError(f"Fichier modifie dans l'archive : {name}")
+            with archive.open(name) as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
+                    raise ValueError(f"Fichier modifie dans l'archive : {name}")
         protocol=json.loads(archive.read("protocol.json"))
         validate_partitions(json.loads(archive.read("split.json")),protocol,require_groups=True)
         if not protocol.get("all_usable_images_used",False):
