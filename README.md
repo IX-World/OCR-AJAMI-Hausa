@@ -1,5 +1,6 @@
 # OCR AJAMI Hausa — IX-World
 
+[![DOI Zenodo du code OCR V12](https://zenodo.org/badge/DOI/10.5281/zenodo.25163095.svg)](https://doi.org/10.5281/zenodo.25163095)
 [![Tests OCR](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml)
 
 Ce dépôt rassemble le code, les poids et les résultats d’expériences de
