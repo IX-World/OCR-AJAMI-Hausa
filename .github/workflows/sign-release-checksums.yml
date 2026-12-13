@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Version GitHub ou dossier Zenodo V12 à signer
+        description: Version GitHub, archive Zenodo ou instantané Hugging Face à signer
         required: true
         type: choice
         options:
@@ -14,6 +14,12 @@ on:
           - v12-hausa-all-grouped-20261018
           - v13-hausa-all-grouped-20261018
           - zenodo-v12
+          - hf-v9
+          - hf-v10
+          - hf-v11
+          - hf-v12
+          - hf-v13
+          - hf-v10-legacy
 
 permissions: {}
 
@@ -38,10 +44,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          sparse-checkout: release-checksums
+          sparse-checkout: |
+            release-checksums
+            .github/scripts
 
       - name: Vérifier les fichiers publics GitHub
-        if: inputs.release_tag != 'zenodo-v12'
+        if: inputs.release_tag != 'zenodo-v12' && !startsWith(inputs.release_tag, 'hf-')
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -91,6 +99,24 @@ jobs:
           (cd "$asset_dir" && sha256sum --strict --check "$manifest")
           mkdir release-signature
           cp "$manifest" release-signature/SHA256SUMS
+
+      - name: Installer Python pour les instantanés Hugging Face
+        if: startsWith(inputs.release_tag, 'hf-')
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Vérifier et hacher l’instantané public Hugging Face
+        if: startsWith(inputs.release_tag, 'hf-')
+        env:
+          HF_HUB_DISABLE_TELEMETRY: "1"
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+          HF_HUB_DISABLE_XET: "1"
+        shell: bash
+        run: |
+          python -m pip install --only-binary=:all: huggingface_hub==1.31.0
+          python .github/scripts/hf_release_checksums.py "$RELEASE_TAG" \
+            --cache-dir "$RUNNER_TEMP/ocr-hf" --output release-signature/SHA256SUMS
 
       - name: Installer Cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4

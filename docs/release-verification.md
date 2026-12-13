@@ -34,14 +34,18 @@ git fetch origin tag v13-hausa-all-grouped-20261018
 git rev-parse 'v13-hausa-all-grouped-20261018^{commit}'
 ~~~
 
-Si le commit correspond, utilisez ce commit pour accéder au code versionné. Ce contrôle porte sur l’identité Git du code. Les archives « Source code (zip) » et « Source code (tar.gz) » générées par GitHub, ainsi que les fichiers distribués sur Hugging Face, sont hors du périmètre des empreintes de ces releases GitHub.
+Si le commit correspond, utilisez ce commit pour accéder au code versionné. Ce contrôle porte sur l’identité Git du code. Les archives « Source code (zip) » et « Source code (tar.gz) » générées par GitHub sont contrôlables via le commit signé.
 
 ## Dossier V12 publié sur Zenodo
 
 Téléchargez l’archive depuis le [DOI V12](https://doi.org/10.5281/zenodo.25163095). Le manifeste dédié ZENODO-SHA256SUMS et le certificat avec la signature ZENODO-SHA256SUMS.sigstore.json sont publiés à côté des fichiers de la [version GitHub V12](https://github.com/IX-World/OCR-AJAMI-Hausa/releases/tag/v12-hausa-all-grouped-20261018). La première ligne du manifeste correspond au DOI. Utilisez les mêmes commandes que pour GitHub en remplaçant les noms des deux fichiers par leurs noms préfixés ZENODO-.
 
+## Versions distribuées sur Hugging Face
+
+Les manifestes HUGGINGFACE-SHA256SUMS des versions V9 à V13 et leur signature HUGGINGFACE-SHA256SUMS.sigstore.json sont joints à la release GitHub correspondante. Les fichiers de la révision V10 historique utilisent le préfixe HUGGINGFACE-LEGACY sur la release GitHub V10. La première ligne de chaque manifeste fixe la révision Hugging Face. Téléchargez les fichiers de cette révision et conservez leurs dossiers d’origine, puis appliquez la même vérification Sigstore et SHA-256 avec les deux noms de fichiers du canal Hugging Face.
+
 ## Préparation par les mainteneurs
 
 Vérifiez les fichiers publics et soumettez leur manifeste par une modification du dépôt. Exécutez le [workflow de signature](../.github/workflows/sign-release-checksums.yml) manuellement sur la branche principale main du dépôt canonique en sélectionnant la version. Le workflow télécharge les fichiers énumérés, vérifie leurs empreintes, signe le manifeste au moyen de l’identité OIDC du job et vérifie la signature. Cosign génère une clé de signature éphémère dans le runner et obtient son certificat auprès de Sigstore. La capacité de signer dépend des droits qui permettent de modifier le workflow sur main et de le lancer sur le dépôt canonique.
 
-Après l’exécution, récupérez SHA256SUMS et SHA256SUMS.sigstore.json dans l’artefact de la tâche GitHub Actions et joignez-les à la release GitHub correspondante. Ces deux fichiers doivent rester disponibles à côté des fichiers vérifiables. Pour ajouter une version GitHub, soumettez son manifeste et ajoutez son tag à la liste du workflow. Pour l’archive Zenodo V12, sélectionnez zenodo-v12 et ajoutez le préfixe ZENODO- aux deux fichiers récupérés avant de les joindre à la version GitHub V12.
+Après l’exécution, récupérez SHA256SUMS et SHA256SUMS.sigstore.json dans l’artefact de la tâche GitHub Actions et joignez-les à la release GitHub correspondante. Ces deux fichiers doivent rester disponibles à côté des fichiers vérifiables. Pour ajouter une version GitHub, soumettez son manifeste et ajoutez son tag à la liste du workflow. Pour l’archive Zenodo V12, sélectionnez zenodo-v12 et ajoutez le préfixe ZENODO- aux deux fichiers récupérés avant de les joindre à la version GitHub V12. Pour Hugging Face, sélectionnez l’instantané hf correspondant aux révisions fixées dans [l’inventaire](../release-checksums/huggingface-revisions.json). Joignez les deux fichiers avec le préfixe HUGGINGFACE- à la release correspondante. Pour hf-v10-legacy, utilisez HUGGINGFACE-LEGACY- sur la release GitHub V10.
