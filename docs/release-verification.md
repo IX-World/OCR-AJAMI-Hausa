@@ -1,0 +1,43 @@
+# Vérifier les fichiers des releases GitHub
+
+La signature Sigstore couvre le fichier SHA256SUMS d’une version précise. Ce manifeste contient les empreintes des fichiers ajoutés par le projet à cette release, dont les archives de modèles et leurs résultats. Les deux premières lignes identifient la release GitHub et le commit de son tag. Les entrées SHA-256 couvrent les fichiers ajoutés par le projet sur GitHub.
+
+## Vérification d’un téléchargement
+
+1. Sur la page de la version, téléchargez SHA256SUMS, SHA256SUMS.sigstore.json et les fichiers souhaités dans un dossier vide. Vérifiez que la première ligne de SHA256SUMS désigne l’adresse exacte de la version voulue.
+2. Installez [Cosign 3](https://docs.sigstore.dev/cosign/system_config/installation/) et exécutez cette commande depuis le dossier de téléchargement.
+
+~~~sh
+cosign verify-blob \
+  --bundle SHA256SUMS.sigstore.json \
+  --certificate-identity https://github.com/IX-World/OCR-AJAMI-Hausa/.github/workflows/sign-release-checksums.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  SHA256SUMS
+~~~
+
+3. Après la réussite de la vérification de signature, contrôlez les empreintes sous Linux ou avec GNU Coreutils. Vérifiez que chaque fichier que vous comptez utiliser figure dans la sortie avec le résultat OK.
+
+~~~sh
+sha256sum --check --strict --ignore-missing SHA256SUMS
+~~~
+
+La commande permet de télécharger seulement certains fichiers. Pour vérifier tous les fichiers énumérés, téléchargez-les tous et retirez l’option --ignore-missing. En cas d’échec, téléchargez de nouveau les fichiers depuis la page de la version et signalez un écart persistant via le [canal de sécurité du projet](../SECURITY.md).
+
+Le fichier SHA256SUMS.sigstore.json fournit le certificat public éphémère, la signature et la preuve de journalisation. Cosign vérifie ce certificat avec les racines de confiance Sigstore et contrôle l’identité exacte du workflow GitHub Actions et celle de l’émetteur OIDC. [Documentation Sigstore sur la vérification](https://docs.sigstore.dev/cosign/verifying/verify/)
+
+## Vérification du code source
+
+Après vérification de la signature, comparez le commit du tag avec la deuxième ligne de SHA256SUMS. Dans un clone du dépôt, remplacez le tag de cet exemple par celui de votre release.
+
+~~~sh
+git fetch origin tag v13-hausa-all-grouped-20261018
+git rev-parse 'v13-hausa-all-grouped-20261018^{commit}'
+~~~
+
+Si le commit correspond, utilisez ce commit pour accéder au code versionné. Ce contrôle porte sur l’identité Git du code. Les archives « Source code (zip) » et « Source code (tar.gz) » générées par GitHub, ainsi que les fichiers distribués sur Hugging Face et Zenodo, sont hors du périmètre des empreintes de ces releases GitHub.
+
+## Préparation par les mainteneurs
+
+Vérifiez les fichiers publics et soumettez leur manifeste par une modification du dépôt. Exécutez le [workflow de signature](../.github/workflows/sign-release-checksums.yml) manuellement sur la branche principale main du dépôt canonique en sélectionnant la version. Le workflow télécharge les fichiers énumérés, vérifie leurs empreintes, signe le manifeste au moyen de l’identité OIDC du job et vérifie la signature. Cosign génère une clé de signature éphémère dans le runner et obtient son certificat auprès de Sigstore. La capacité de signer dépend des droits qui permettent de modifier le workflow sur main et de le lancer sur le dépôt canonique.
+
+Après l’exécution, récupérez SHA256SUMS et SHA256SUMS.sigstore.json dans l’artefact de la tâche GitHub Actions et joignez-les à la release GitHub correspondante. Ces deux fichiers doivent rester disponibles à côté des fichiers vérifiables. Pour ajouter une version, soumettez son manifeste et ajoutez son tag à la liste du workflow.

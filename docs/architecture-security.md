@@ -40,6 +40,8 @@ Chargez uniquement les checkpoints issus d’un entraînement que vous contrôle
 
 Exécutez l’OCR sans privilèges administrateur. Pour analyser des entrées reçues de tiers, utilisez un environnement isolé sans secrets ni accès aux données sensibles. La validation générale des entrées non fiables et la signature des artefacts sont des chantiers de durcissement. Pour le CLI d’inférence V13, l’image est rejetée si sa largeur dépasse 16 384 pixels après mise à hauteur de 96 pixels ou si Pillow détecte un nombre excessif de pixels. Le code Python provient de la distribution du programme. Le dossier passé à --model-dir fournit uniquement les données d’inférence.
 
+Pour les versions GitHub qui fournissent un manifeste signé, suivez le [guide de vérification des releases](release-verification.md) pour vérifier son identité et les empreintes des fichiers.
+
 ## Surveillance des dépendances
 
 Le [workflow d’audit OSV](../.github/workflows/dependency-audit.yml) examine les dépendances installées du parcours CPU en CI. Il s’exécute aux changements des manifestes et chaque semaine. Les mainteneurs examinent les avis, vérifient les usages touchés et testent les mises à jour avec le parcours CPU.
