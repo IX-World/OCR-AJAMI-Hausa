@@ -38,7 +38,7 @@ Utilisez les commandes de recherche dans un environnement local dédié, avec de
 
 Chargez uniquement les checkpoints issus d’un entraînement que vous contrôlez ou d’une publication dont vous avez vérifié la provenance. Les commandes d’entraînement maintenues et l’inférence V13 chargent les tenseurs et métadonnées compatibles avec le mode restreint de PyTorch. Certaines versions historiques utilisent un autre mode. Vérifiez le checkpoint et le manifeste auprès d’une source de confiance avant le chargement. Les empreintes servent à vérifier l’intégrité des fichiers. La provenance dépend de la référence de publication et d’une source d’empreintes indépendante de tout fichier non fiable.
 
-Exécutez l’OCR sans privilèges administrateur. Pour analyser des entrées reçues de tiers, utilisez un environnement isolé sans secrets ni accès aux données sensibles. La validation générale des entrées non fiables et la signature des artefacts sont des chantiers de durcissement. Pour le CLI d’inférence V13, l’image est rejetée si sa largeur dépasse 16 384 pixels après mise à hauteur de 96 pixels ou si Pillow détecte un nombre excessif de pixels. Le code Python provient de la distribution du programme. Le dossier passé à --model-dir fournit uniquement les données d’inférence.
+Exécutez l’OCR sans privilèges administrateur. Pour analyser des entrées reçues de tiers, utilisez un environnement isolé sans secrets ni accès aux données sensibles. Les commandes de recherche sont conçues pour des corpus et modèles de confiance. Elles doivent être isolées pour des entrées reçues de tiers. Pour le CLI d’inférence V13, l’image est rejetée si sa largeur dépasse 16 384 pixels après mise à hauteur de 96 pixels ou si Pillow détecte un nombre excessif de pixels. Le code Python provient de la distribution du programme. Le dossier passé à --model-dir fournit uniquement les données d’inférence.
 
 Pour les versions GitHub qui fournissent un manifeste signé, suivez le [guide de vérification des releases](release-verification.md) pour vérifier son identité et les empreintes des fichiers.
 
@@ -46,7 +46,7 @@ Pour les versions GitHub qui fournissent un manifeste signé, suivez le [guide d
 
 Le [workflow d’audit OSV](../.github/workflows/dependency-audit.yml) examine les dépendances installées du parcours CPU en CI. Il s’exécute aux changements des manifestes et chaque semaine. Les mainteneurs examinent les avis, vérifient les usages touchés et testent les mises à jour avec le parcours CPU.
 
-Le même workflow examine chaque semaine les versions directes de la [recette V13 historique](../requirements-v13-semantic.txt) dans un contrôle distinct. Cette recette sert à reproduire les expériences. Les avis qui la concernent restent visibles dans les résultats. Jusqu’à la validation d’une recette mise à jour, réservez cet environnement ancien aux données de confiance, dans un espace isolé sans jetons.
+Le même workflow résout et examine chaque semaine les dépendances directes et transitives de la [préparation V13 sur CPU](../requirements-v13-semantic.txt). L’audit s’exécute aussi lors d’une modification des dépendances ou de l’entrée de préparation. La révision du run V13 publié conserve les versions historiques utilisées pour ses résultats.
 
 ## Dossier d’assurance
 

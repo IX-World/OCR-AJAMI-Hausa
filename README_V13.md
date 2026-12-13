@@ -31,8 +31,12 @@ une nouvelle expérience.
 
 Les raccourcis sont installés à la racine de `D:\ai_test`.
 La préparation télécharge environ 446 Mo de poids AfriBERTa, utilise le CPU et
-ne change pas l'environnement Python d'entraînement existant. Les bibliothèques
-de l'encodeur sont installées dans le dossier isolé `.v13-semantic-deps` du dépôt.
+conserve l'environnement Python d'entraînement existant. Le premier lancement de
+la commande de préparation crée un environnement CPU distinct et installe
+PyTorch 2.15. Pour un environnement CPU déjà configuré, la variable
+HAUSA_SEMANTIC_PYTHON indique le chemin de son exécutable Python.
+Les dépendances historiques restent consultables dans le [tag du run V13](https://github.com/IX-World/OCR-AJAMI-Hausa/tree/v13-hausa-all-grouped-20261018).
+Cette révision est celle à utiliser pour reproduire exactement la recette publiée.
 
 ```cmd
 cd /d "D:\ai_test"
