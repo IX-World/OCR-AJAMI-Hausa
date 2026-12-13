@@ -1,5 +1,21 @@
 # OCR AJAMI Hausa — IX-World
 
+Ce dépôt rassemble le code, les poids et les résultats d’expériences de
+reconnaissance de texte sur des manuscrits haoussa en écriture ajami.
+
+- [Corpus d’images et de transcriptions](https://huggingface.co/datasets/IntelligenceResearchLab/Hausa)
+- [Poids et résultats de l’expérience V12](https://github.com/IX-World/OCR-AJAMI-Hausa/releases/tag/v12-hausa-all-grouped-20261018)
+- [Protocole d’évaluation par manuscrit](README_HAUSA_GROUPED_20261016.md)
+
+Sur les 401 images du test expérimental, V12 atteint un taux d’erreur de
+33,54 % par caractère et de 79,68 % par mot. Les transcriptions demandent
+une vérification humaine.
+
+## Articles de recherche
+
+- Samy Ouzerrout et Idriss Saadallah (2025). [Réhabiliter l’écriture Ajami : un levier technologique pour l’alphabétisation en Afrique](https://aclanthology.org/2025.jeptalnrecital-recital.14/). RJCRI–RECITAL, p. 253–267. L’article présente le corpus multilingue AjamiXTranslit.
+- Idriss Saadallah et Samy Ouzerrout (2026). [Reading Between Scripts: Direct Cross-Script Recognition and Error Analysis of Hausa Ajami Manuscripts](https://openreview.net/forum?id=v3tQ0MlN0o). [Accepté à AfriLang AI 2026](https://afrilangai.github.io/accepted-papers/). L’étude analyse les erreurs de reconnaissance sur des manuscrits haoussa transcrits en alphabet latin.
+
 ## V14 — quatre essais depuis les mêmes poids V12
 
 Le [code et les commandes CMD V14](README_V14.md) préparent A (affinage témoin),
