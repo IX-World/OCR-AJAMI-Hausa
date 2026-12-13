@@ -25,7 +25,7 @@ class WhitespaceTokenizer:
 
     def ids_and_spans(self, text):
         words = text.split()
-        ids = [1] + [10 + ord(word[0]) for word in words] + [2]
+        ids = [0] + [10 + ord(word[0]) for word in words] + [2]
         spans, cursor = [(0, 0)], 0
         for word in words:
             start = text.index(word, cursor)
@@ -103,7 +103,15 @@ class SemanticPreparationTests(unittest.TestCase):
         self.write(self.annotations, dict(sample_id="train/annotated.png", verified=True, evidence="Synthetic annotation",
                                           context_before="prefix", context_after="suffix"))
         self.tokenizer = WhitespaceTokenizer()
-        self.tokenizer.v13_reference_tokenizer = WhitespaceTokenizer()
+        self.sentencepiece_inputs = []
+
+        def reference_encode(text, out_type):
+            self.assertIs(out_type, int)
+            self.sentencepiece_inputs.append(text)
+            ids, _ = self.tokenizer.ids_and_spans(text)
+            return [token_id - 1 for token_id in ids[1:-1]]
+
+        self.tokenizer.v13_sentencepiece = SimpleNamespace(encode=reference_encode)
         self.load_teacher = self.enterContext(patch.object(preparation, "load_teacher", return_value=(teacher, self.tokenizer, {"fixture": "synthetic"})))
         self.dependencies = self.enterContext(patch.object(preparation, "dependencies"))
         version = preparation.importlib.metadata.version
@@ -134,7 +142,7 @@ class SemanticPreparationTests(unittest.TestCase):
         self.dependencies.assert_called_once()
         self.load_teacher.assert_called_once()
         self.assertEqual(self.tokenizer.batches, [["da", "prefix da suffix"]])
-        self.assertEqual(self.tokenizer.v13_reference_tokenizer.batches, self.tokenizer.batches)
+        self.assertEqual(self.sentencepiece_inputs, self.tokenizer.batches[0])
         self.assertFalse(self.checkpoint.with_suffix(".tmp").exists())
 
         cached, index, checksum = self.verify_training_cache()
@@ -242,11 +250,11 @@ class SemanticDependencyTests(unittest.TestCase):
 
     def test_teacher_encoding_rejects_tokenizer_mismatch_truncation_and_empty_spans(self):
         tokenizer = WhitespaceTokenizer()
-        tokenizer.v13_reference_tokenizer = lambda texts, **kwargs: {"input_ids": torch.zeros(1, 3)}
+        tokenizer.v13_sentencepiece = SimpleNamespace(encode=lambda text, out_type: [5])
         request = dict(text="da", start=0, end=2)
         with self.assertRaisesRegex(ValueError, "Tokenisation differente"):
             preparation.encode_targets(teacher, tokenizer, [request])
-        del tokenizer.v13_reference_tokenizer
+        del tokenizer.v13_sentencepiece
         with self.assertRaisesRegex(ValueError, "Aucune troncature silencieuse"):
             preparation.encode_targets(teacher, tokenizer, [request], max_length=2)
         with self.assertRaisesRegex(ValueError, "Transcription vide"):

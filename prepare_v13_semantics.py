@@ -49,11 +49,16 @@ def load_training_manifest(protocol):
 
 
 def load_teacher(model_cache):
+    torch_version = tuple(map(int, str(torch.__version__).split(".", 2)[:2]))
+    if torch_version < (2, 6):
+        raise RuntimeError("La préparation V13 exige PyTorch 2.6 ou plus dans son environnement CPU.")
+
+    from sentencepiece import SentencePieceProcessor
     from huggingface_hub import hf_hub_download
     from transformers import AutoConfig, AutoModel, AutoTokenizer, XLMRobertaTokenizerFast
     from transformers.convert_slow_tokenizer import XLMRobertaConverter
     names = ["config.json", "tokenizer_config.json", "special_tokens_map.json", "sentencepiece.bpe.model", "pytorch_model.bin"]
-    files = {name: Path(hf_hub_download(TEACHER_REPO, name, revision=TEACHER_REVISION, cache_dir=str(model_cache))) for name in names}
+    files = {name: Path(hf_hub_download(TEACHER_REPO, name, revision=TEACHER_REVISION, cache_dir=str(model_cache), token=False)) for name in names}
     if sha256(files["pytorch_model.bin"]) != TEACHER_WEIGHTS_SHA256:
         raise ValueError("Empreinte des poids AfriBERTa incorrecte.")
     if sha256(files["sentencepiece.bpe.model"]) != "6419b3044bff45e94e0553cbb81425fd06046e9294b33555e23fdc69377dba6f":
@@ -71,11 +76,13 @@ def load_teacher(model_cache):
         raise ValueError("Buffer de positions historique AfriBERTa incompatible.")
     model.load_state_dict(state, strict=True)
     model.requires_grad_(False).eval()
-    slow_tokenizer = AutoTokenizer.from_pretrained(str(folder), use_fast=False, local_files_only=True, trust_remote_code=False)
+    source_tokenizer = AutoTokenizer.from_pretrained(str(folder), local_files_only=True, trust_remote_code=False)
+
     class ByteFallbackConverter(XLMRobertaConverter):
         handle_byte_fallback = True
-    tokenizer = XLMRobertaTokenizerFast(tokenizer_object=ByteFallbackConverter(slow_tokenizer).converted())
-    tokenizer.v13_reference_tokenizer = slow_tokenizer
+
+    tokenizer = XLMRobertaTokenizerFast(tokenizer_object=ByteFallbackConverter(source_tokenizer).converted())
+    tokenizer.v13_sentencepiece = SentencePieceProcessor(model_file=str(files["sentencepiece.bpe.model"]))
     if not tokenizer.is_fast:
         raise RuntimeError("Un tokenizer avec offsets est requis pour isoler la transcription dans son contexte.")
     tokenizer.model_max_length = 512
@@ -87,12 +94,15 @@ def encode_targets(model, tokenizer, requests, batch_size=8, max_length=256):
     output = []
     for start in range(0, len(requests), batch_size):
         group = requests[start:start + batch_size]
-        batch = tokenizer([r["text"] for r in group], padding=True, truncation=False, return_offsets_mapping=True, return_special_tokens_mask=True, return_tensors="pt")
-        reference_tokenizer = getattr(tokenizer, "v13_reference_tokenizer", None)
-        if reference_tokenizer is not None:
-            original = reference_tokenizer([r["text"] for r in group], padding=True, truncation=False, return_tensors="pt")
-            if not torch.equal(original["input_ids"], batch["input_ids"]):
-                raise ValueError("Tokenisation differente du SentencePiece original : ne pas supprimer les diacritiques pour contourner cette erreur.")
+        texts = [row["text"] for row in group]
+        batch = tokenizer(texts, padding=True, truncation=False, return_offsets_mapping=True, return_special_tokens_mask=True, return_tensors="pt")
+        sentencepiece = getattr(tokenizer, "v13_sentencepiece", None)
+        if sentencepiece is not None:
+            for text, ids, mask in zip(texts, batch["input_ids"], batch["attention_mask"], strict=True):
+                # XLM-R reserves IDs for BOS, PAD, EOS and UNK before the SentencePiece vocabulary.
+                original = [0, *(3 if token == 0 else token + 1 for token in sentencepiece.encode(text, out_type=int)), 2]
+                if ids[mask.bool()].tolist() != original:
+                    raise ValueError("Tokenisation differente du SentencePiece original : ne pas supprimer les diacritiques pour contourner cette erreur.")
         if batch["input_ids"].shape[1] > max_length:
             raise ValueError("Contexte trop long : reduire l'annotation ou augmenter --max-length (maximum 512). Aucune troncature silencieuse.")
         offsets = batch.pop("offset_mapping")
@@ -119,7 +129,7 @@ def main():
     parser.add_argument("--annotations", type=Path)
     parser.add_argument("--output", type=Path, default=base / "v13_semantics")
     parser.add_argument("--model-cache", type=Path, default=base / "v13_encoder_cache")
-    parser.add_argument("--deps", type=Path, default=Path(__file__).with_name(".v13-semantic-deps"))
+    parser.add_argument("--deps", type=Path, default=Path(__file__).with_name(".v13-semantic-cpu-deps"))
     parser.add_argument("--install-deps", action="store_true")
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--threads", type=int, default=2)
