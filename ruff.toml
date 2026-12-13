@@ -3,4 +3,4 @@ include = ["*.py", "*.pyi"]
 extend-exclude = ["models"]
 
 [lint]
-select = ["F63", "F7", "F82", "S102", "S307", "S602"]
+select = ["E101", "E401", "E722", "F63", "F7", "F82", "S102", "S307", "S324", "S602", "W291", "W293"]

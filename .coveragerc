@@ -1,0 +1,12 @@
+[run]
+source =
+    .
+    .github/scripts
+omit =
+    */models/*
+    */tests/*
+    */.venv*/*
+
+[report]
+include_namespace_packages = True
+skip_empty = True

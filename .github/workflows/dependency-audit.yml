@@ -1,0 +1,49 @@
+name: Audit des dependances OCR
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/dependency-audit.yml'
+      - '.github/workflows/tests.yml'
+      - 'requirements-hausa.txt'
+      - 'requirements-v13-semantic.txt'
+  workflow_dispatch:
+  schedule:
+    - cron: '23 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Audit OSV des dependances Python
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Recuperer les manifestes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows
+
+      - name: Installer Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Resoudre les dependances CPU
+        run: |
+          python -m pip install -r requirements-hausa.txt
+          python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip freeze | sed -E 's/^(torch==[^+]+)\+cpu$/\1/' > "$RUNNER_TEMP/ocr-audit.txt"
+
+      - name: Auditer le CPU courant et les versions declarees pour V13
+        shell: bash
+        run: |
+          python -m pip install --only-binary=:all: pip-audit==2.10.1
+          status=0
+          python -m pip_audit --strict --vulnerability-service osv --disable-pip --no-deps -r "$RUNNER_TEMP/ocr-audit.txt" || status=$?
+          python -m pip_audit --strict --vulnerability-service osv --disable-pip --no-deps -r requirements-v13-semantic.txt || status=$?
+          exit "$status"

@@ -356,7 +356,8 @@ def package_run(run, destination):
 
 def publish_package(folder, repo, receipt_path=None):
     folder = Path(folder)
-    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    manifest_data = (folder / "manifest.json").read_bytes()
+    manifest = json.loads(manifest_data.decode("utf-8"))
     if manifest["author"] != AUTHOR or manifest["version"] not in ("v9", "v10", "v11", "v12", "v13"):
         raise ValueError("Attribution ou version incorrecte.")
     actual_files = {str(path.relative_to(folder)).replace("\\", "/") for path in folder.rglob("*") if path.is_file()}
@@ -366,6 +367,7 @@ def publish_package(folder, repo, receipt_path=None):
         candidate = (folder / name).resolve()
         if not candidate.is_relative_to(folder.resolve()) or sha256(candidate) != expected:
             raise ValueError(f"Empreinte ou chemin incorrect : {name}")
+    expected_hashes = {**manifest["files"], "manifest.json": hashlib.sha256(manifest_data).hexdigest()}
     load_run(folder, require_group_disjoint=True)
     from huggingface_hub import HfApi
     api = HfApi()
@@ -375,16 +377,22 @@ def publish_package(folder, repo, receipt_path=None):
     if remote.private:
         raise ValueError("Le depot Hugging Face est prive ; publication publique non confirmee.")
     siblings = {item.rfilename: item for item in remote.siblings}
-    for name in actual_files:
+    for name, expected in expected_hashes.items():
         if name not in siblings:
             raise ValueError(f"Fichier absent du depot distant : {name}")
-        data = (folder / name).read_bytes()
         item = siblings[name]
         if item.lfs is not None:
-            matches = item.lfs.sha256 == hashlib.sha256(data).hexdigest()
+            remote_sha256 = item.lfs.sha256
         else:
-            matches = item.blob_id == hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
-        if not matches:
+            downloaded = api.hf_hub_download(
+                repo_id=repo,
+                filename=name,
+                repo_type="model",
+                revision=commit.oid,
+                force_download=True,
+            )
+            remote_sha256 = sha256(downloaded)
+        if remote_sha256 != expected:
             raise ValueError(f"Empreinte distante incorrecte : {name}")
     receipt = {"author": AUTHOR, "repository": repo, "url": f"https://huggingface.co/{repo}", "commit": commit.oid, "commit_url": commit.commit_url, "checkpoint_sha256": manifest["files"]["best_cer.pt"], "verified_files": len(actual_files)}
     if receipt_path is not None:
