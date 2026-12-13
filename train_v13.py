@@ -268,7 +268,7 @@ def main():
     criterion = torch.nn.CTCLoss(blank=0, reduction="mean", zero_infinity=False)
     records, start_epoch, best_cer, patience_best, without_gain, elapsed_total, peak_total = [], 1, float("inf"), float("inf"), 0, 0.0, 0.0
     if args.resume or args.evaluate_only:
-        checkpoint = torch.load(output / ("last.pt" if args.resume else "best_cer.pt"), map_location="cpu", weights_only=False)
+        checkpoint = torch.load(output / ("last.pt" if args.resume else "best_cer.pt"), map_location="cpu", weights_only=True)
         if checkpoint["vocab"] != vocab:
             raise ValueError("Vocabulaire incompatible.")
         ignored = {"source_commit", "max_epochs", "gpu", "cuda", "python", "torch"}
@@ -356,7 +356,7 @@ def main():
         raise SystemExit(130) from None
     except torch.cuda.OutOfMemoryError:
         raise RuntimeError("VRAM insuffisante. Liberer la carte ou lancer dans un nouveau --output avec --batch-size 4 --accumulate 6 --max-batch-pixels 400000.") from None
-    checkpoint = torch.load(output / "best_cer.pt", map_location="cpu", weights_only=False)
+    checkpoint = torch.load(output / "best_cer.pt", map_location="cpu", weights_only=True)
     model.load_state_dict(checkpoint["model_state_dict"], strict=True)
     checkpoint_hash = sha256(output / "best_cer.pt")
     summary = dict(version="v13", selected_epoch=checkpoint["epoch"], checkpoint_sha256=checkpoint_hash, split_sha256=report["split_sha256"],

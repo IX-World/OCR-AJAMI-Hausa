@@ -61,7 +61,8 @@ def audit(run, dataset, output):
             actual=[r for entries in split.values() for r in entries if r["partition"]==part]
         else:
             actual = split["test"] if part == "test" else split["train"] + split["validation"]
-            if part == "train":actual = actual + excluded
+            if part == "train":
+                actual = actual + excluded
         public = read_rows(dataset / "data" / part / "metadata.jsonl")
         if sorted(map(text_record, actual)) != sorted(map(text_record, public)):
             raise ValueError("Le split ne couvre pas les metadonnees publiques corrigees.")

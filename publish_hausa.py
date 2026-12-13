@@ -3,7 +3,6 @@ import csv
 import hashlib
 import json
 import shutil
-import tempfile
 import zipfile
 from pathlib import Path
 
@@ -302,7 +301,8 @@ def package_run(run, destination):
         raise ValueError("Pour V13 utiliser publish_v13.py package avec --semantics, afin d'archiver aussi les cibles du TRAIN.")
     config, metrics, _ = load_run(run, require_group_disjoint=True)
     write_model_card(run)
-    predictions = list(csv.DictReader((run / "test_predictions.csv").open(encoding="utf-8-sig", newline="")))
+    with (run / "test_predictions.csv").open(encoding="utf-8-sig", newline="") as handle:
+        predictions = list(csv.DictReader(handle))
     split = json.loads((run / "split.json").read_text(encoding="utf-8"))
     expected = {(row["partition"], row["file_name"]): row["transcript"] for row in split["test"]}
     if len(predictions) != len(expected) or len({(r["partition"], r["file_name"]) for r in predictions}) != len(expected):

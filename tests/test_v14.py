@@ -13,7 +13,7 @@ from unittest.mock import patch
 import torch
 from PIL import Image, ImageDraw
 
-from hausa_ocr.data import LineDataset, collate
+from hausa_ocr.data import LineDataset
 from hausa_ocr.models import build_model
 from hausa_ocr.v14 import (TrialDataset, TensorBudgetSampler, collapse_tokens, minimum_word_risk,
                            train_group, training_candidates)

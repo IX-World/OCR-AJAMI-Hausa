@@ -21,7 +21,7 @@ from hausa_ocr.data import collate
 from hausa_ocr.metrics import UWER_DEFINITION
 from hausa_ocr.models import build_model
 from hausa_ocr.reporting import append_history, cer_trend
-from hausa_ocr.v14 import COUNTS, TRIALS, V12_CHECKPOINT_SHA256, TrialDataset, TensorBudgetSampler, require_protocol, train_epoch
+from hausa_ocr.v14 import TRIALS, V12_CHECKPOINT_SHA256, TrialDataset, TensorBudgetSampler, require_protocol, train_epoch
 from prepare_hausa import sha256, write_json
 from train_hausa import evaluate, load_protocol, save_checkpoint
 
@@ -43,7 +43,7 @@ def read(path):
 def load_v12(path, vocab, report):
     if sha256(path) != V12_CHECKPOINT_SHA256:
         raise ValueError("Les quatre essais doivent repartir du meme checkpoint V12 publie (epoque 50).")
-    checkpoint = torch.load(path, map_location="cpu", weights_only=False)
+    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
     config = checkpoint["config"]
     root = Path(__file__).resolve().parent
     for name in ("hausa_ocr/models.py", "hausa_ocr/augmentations.py"):
@@ -145,7 +145,7 @@ def run_card(output, config, summary):
 
 
 def final_scores(model, config, splits, vocab, report, args, output, device, include_test=False):
-    checkpoint = torch.load(output / "selected.pt", map_location="cpu", weights_only=False)
+    checkpoint = torch.load(output / "selected.pt", map_location="cpu", weights_only=True)
     model.load_state_dict(checkpoint["model_state_dict"], strict=True)
     checkpoint_hash = sha256(output / "selected.pt")
     summary = dict(version="v14", trial=args.trial, selected_epoch=checkpoint["epoch"], selection=SELECTION,
@@ -316,7 +316,7 @@ def main():
         assert_source(config)
         if sha256(output / "split.json") != report["split_sha256"] or sha256(output / "vocab.json") != report["vocab_sha256"] or sha256(output / "protocol.json") != sha256(args.protocol / "protocol.json"):
             raise ValueError("Protocole archive different du protocole courant.")
-        checkpoint = torch.load(output / ("last.pt" if args.resume else "selected.pt"), map_location="cpu", weights_only=False)
+        checkpoint = torch.load(output / ("last.pt" if args.resume else "selected.pt"), map_location="cpu", weights_only=True)
         if checkpoint["config"] != config or checkpoint["vocab"] != vocab:
             raise ValueError("Checkpoint et configuration V14 differents.")
         model.load_state_dict(checkpoint["model_state_dict"], strict=True)

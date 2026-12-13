@@ -242,7 +242,8 @@ class ProtocolTests(unittest.TestCase):
         report={"separation_unit":"source_and_known_scribe","public_test_unchanged":False,"all_usable_images_used":True,"source_to_group":{"8":"8","15":"15","3":"3"}}
         self.assertTrue(validate_partitions(rows,report,require_groups=True))
         report['public_test_unchanged']=True
-        with self.assertRaises(ValueError):validate_partitions(rows,report,require_groups=True)
+        with self.assertRaises(ValueError):
+            validate_partitions(rows, report, require_groups=True)
 
     def test_corrupt_release_archive_is_rejected_before_github_access(self):
         import publish_github_release
