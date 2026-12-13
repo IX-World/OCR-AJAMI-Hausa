@@ -20,6 +20,41 @@ une vérification humaine.
 - Samy Ouzerrout et Idriss Saadallah (2025). [Réhabiliter l’écriture Ajami : un levier technologique pour l’alphabétisation en Afrique](https://aclanthology.org/2025.jeptalnrecital-recital.14/). RJCRI–RECITAL, p. 253–267. L’article présente le corpus multilingue AjamiXTranslit.
 - Idriss Saadallah et Samy Ouzerrout (2026). [Reading Between Scripts: Direct Cross-Script Recognition and Error Analysis of Hausa Ajami Manuscripts](https://openreview.net/forum?id=v3tQ0MlN0o). [Accepté à AfriLang AI 2026](https://afrilangai.github.io/accepted-papers/). L’étude analyse les erreurs de reconnaissance sur des manuscrits haoussa transcrits en alphabet latin.
 
+## Licence du logiciel
+
+La [licence MIT](LICENSES/MIT.txt) couvre le code maintenu dans `hausa_ocr/`,
+les scripts OCR du projet à la racine et sous `.github/scripts/`, les tests dans
+`tests/` et les configurations, workflows CI et documents logiciels associés.
+La mention de copyright est © 2026 APEX.
+
+Les corpus, images, transcriptions, protocoles de données, poids, résultats
+archivés, articles et ressources tierces conservent leurs conditions propres.
+La [fiche Zenodo V12](https://doi.org/10.5281/zenodo.25163095) identifie le code
+source archivé pour cette expérience.
+
+## Quick reference in English
+
+OCR AJAMI Hausa trains and evaluates handwriting recognition on Hausa
+manuscripts written in Ajami. Follow the [CPU setup](#démarrer-en-local) below.
+[Issues](https://github.com/IX-World/OCR-AJAMI-Hausa/issues) and pull requests in
+English are welcome. Use the [private reporting process](SECURITY.md) for
+security issues.
+
+- `python download_hausa_latest.py --destination DIR --revision REV` downloads
+  the Hugging Face corpus revision into `DIR`.
+- `python prepare_hausa_grouped.py --dataset DIR --base-protocol BASE --output PROTOCOL`
+  reads the corpus and a base protocol and writes grouped split manifests,
+  vocabulary and protocol metadata into `PROTOCOL`.
+- `python train_hausa.py --version v12 --dataset DIR --protocol PROTOCOL --output RUN --device cpu`
+  reads the corpus and protocol and writes checkpoints, scores and predictions
+  into `RUN`. `--test-only` evaluates the best checkpoint from an existing run.
+
+Run any command with `--help` for the complete options. The
+[evaluation guide](README_HAUSA_GROUPED_20261016.md) describes the input data,
+partitioning and metrics. Use checkpoints from a trusted source, such as a
+project release or your own training run. Some legacy checkpoint formats can
+reconstruct Python objects when loaded.
+
 ## Démarrer en local
 
 Les commandes ci-dessous exécutent la vérification CPU du dépôt sur Linux ou Windows avec **Python 3.12**. Le parcours synthétique vérifie l’entraînement, la reprise et l’évaluation avec six images générées pendant le test.
@@ -50,7 +85,7 @@ Dans l’environnement activé, installez les dépendances et lancez les vérifi
 
 ```sh
 python -m pip install -r requirements-hausa.txt
-python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 python -m unittest discover -s tests -p "test_*.py"
 python tests/synthetic_roundtrip.py
 ```
