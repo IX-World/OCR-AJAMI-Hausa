@@ -66,7 +66,8 @@ def prepare(dataset, base_protocol, output, all_images=False):
         all_rows=sorted([r for part in rows.values() for r in part],key=lambda r:(r["partition"],r["file_name"]))
         splits=full_corpus_split(all_rows)
         for part,entries in splits.items():
-            for row in entries:row["split"]=part
+            for row in entries:
+                row["split"] = part
         train,validation=splits["train"],splits["validation"]
         excluded=[]
     chars = sorted({c for row in train for c in row["transcript"]})

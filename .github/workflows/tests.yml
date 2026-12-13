@@ -57,5 +57,5 @@ jobs:
         shell: bash
         run: |
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          python -m coverage report --precision=2 --show-missing | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m coverage report --precision=2 --show-missing --fail-under=80 | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"

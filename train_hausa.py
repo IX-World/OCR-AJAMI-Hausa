@@ -1,14 +1,11 @@
 import argparse
 import csv
-import hashlib
 import importlib.metadata
 import json
-import os
 import platform
 import random
 import shutil
 import subprocess
-import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -254,7 +251,7 @@ def main():
     }
     start_epoch, best_cer, patience_best, without_gain, elapsed_total, peak_total = 1, float("inf"), float("inf"), 0, 0.0, 0.0
     if args.resume or args.test_only:
-        checkpoint = torch.load(output / ("best_cer.pt" if args.test_only else "last.pt"), map_location="cpu", weights_only=False)
+        checkpoint = torch.load(output / ("best_cer.pt" if args.test_only else "last.pt"), map_location="cpu", weights_only=True)
         for field in ("version", "split_sha256", "vocab_sha256", "seed", "batch_size", "height", "padding", "min_epochs", "patience"):
             if checkpoint["config"][field] != config[field]:
                 raise ValueError(f"Configuration incompatible avec le checkpoint : {field}")
@@ -278,7 +275,7 @@ def main():
                 torch.cuda.set_rng_state_all(checkpoint["cuda_rng"])
     else:
         if args.finetune_from is not None:
-            initial = torch.load(args.finetune_from, map_location="cpu", weights_only=False)
+            initial = torch.load(args.finetune_from, map_location="cpu", weights_only=True)
             for field in ("version", "split_sha256", "vocab_sha256", "height", "padding"):
                 if initial["config"][field] != config[field]:
                     raise ValueError(f"Affinage refuse : protocole ou architecture differents ({field}). Reentrainer sur le nouveau corpus.")
@@ -360,7 +357,7 @@ def main():
         raise RuntimeError("VRAM insuffisante. Choisir un nouveau --output et reduire --batch-size (par exemple 12). Le split reste identique.") from None
     if interrupted:
         raise SystemExit(130)
-    checkpoint = torch.load(output / "best_cer.pt", map_location="cpu", weights_only=False)
+    checkpoint = torch.load(output / "best_cer.pt", map_location="cpu", weights_only=True)
     model.load_state_dict(checkpoint["model_state_dict"])
     elapsed = elapsed_total
     if args.test_only:

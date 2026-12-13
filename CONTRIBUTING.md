@@ -37,6 +37,10 @@ python -m pip install --only-binary=:all: --no-deps ruff==0.17.7
 python -m ruff check --no-cache --statistics .
 ```
 
+Le workflow CPU exécute les tests unitaires et le parcours synthétique à chaque pull request et mise à jour de main. Il publie la couverture des instructions Python et échoue sous 80 % sur le périmètre défini dans [la configuration Coverage.py](.coveragerc).
+
+Pour une correction, ajoutez un test de régression qui exerce le comportement concerné dans la suite automatisée et indiquez son nom dans la pull request. Lorsque le cas dépend de données de recherche, utilisez une fixture synthétique qui reproduit la même propriété.
+
 Les règles sont définies dans [`ruff.toml`](ruff.toml). Les copies historiques du code dans `models/` sont exclues de ce contrôle.
 
 Avant une version majeure, exécutez le [workflow de vérification](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml) sur la branche qui contient le commit candidat. Vérifiez que le journal correspond à ce commit et que l’analyse statique et les tests se terminent avec succès. Corrigez les problèmes confirmés avant la publication.
