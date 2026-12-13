@@ -12,6 +12,10 @@ Utilisez les [issues](https://github.com/IX-World/OCR-AJAMI-Hausa/issues) pour d
 
 ## CI et publication
 
+[CodeQL](../.github/workflows/codeql.yml) analyse séparément les sources Python et les workflows GitHub Actions lors des pull requests vers `main`, après intégration et chaque mercredi. Les résultats sont envoyés à GitHub Code Scanning. Cette analyse statique ne lance ni entraînement ni publication de modèle.
+
+[Dependabot](../.github/dependabot.yml) examine chaque lundi les actions et les fichiers de dépendances Python de la racine. Il regroupe les correctifs et les versions mineures par écosystème et limite à deux les PR de version ouvertes pour chacun. Les propositions restent soumises à une décision humaine. Vérifier les SHA des actions, puis tester séparément les environnements CPU OCR et V13 qui utilisent des versions différentes de `huggingface_hub`. Les installations Python écrites directement dans les commandes des workflows restent à suivre manuellement.
+
 Les [tests CPU](../.github/workflows/tests.yml) et les [audits de dépendances](../.github/workflows/dependency-audit.yml) exécutés sur les contributions ont accès au contenu en lecture. Ils ne reçoivent aucun secret de publication. Les actions sont référencées par leur commit. GitHub Secret Scanning et la protection des envois sont activés. Ces contrôles détectent les formats de secrets pris en charge. Relire le diff avant de proposer un changement.
 
 Les publications manuelles [V10 historique](../.github/workflows/publish-v10.yml) et [modèles groupés](../.github/workflows/publish-hausa-model.yml) s’exécutent depuis `main` du dépôt officiel. Le jeton Hugging Face est réservé à l’étape de publication. Pour les modèles groupés, le [contrôle des paramètres](../.github/scripts/check_publication.py) associe au tag une seule archive et une destination référencée. Le workflow compare son empreinte au manifeste de la branche principale avant l’extraction.
