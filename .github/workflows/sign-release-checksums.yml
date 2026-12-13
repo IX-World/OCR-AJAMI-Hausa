@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Tag de la release GitHub à signer
+        description: Version GitHub ou dossier Zenodo V12 à signer
         required: true
         type: choice
         options:
@@ -13,6 +13,7 @@ on:
           - v11-hausa-all-grouped-20261017
           - v12-hausa-all-grouped-20261018
           - v13-hausa-all-grouped-20261018
+          - zenodo-v12
 
 permissions: {}
 
@@ -39,7 +40,8 @@ jobs:
           persist-credentials: false
           sparse-checkout: release-checksums
 
-      - name: Vérifier les fichiers publics
+      - name: Vérifier les fichiers publics GitHub
+        if: inputs.release_tag != 'zenodo-v12'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -71,6 +73,21 @@ jobs:
           asset_dir="$(mktemp -d "$RUNNER_TEMP/ocr-release.XXXXXX")"
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
             --dir "$asset_dir" "${patterns[@]}"
+          (cd "$asset_dir" && sha256sum --strict --check "$manifest")
+          mkdir release-signature
+          cp "$manifest" release-signature/SHA256SUMS
+
+      - name: Vérifier le dossier public Zenodo V12
+        if: inputs.release_tag == 'zenodo-v12'
+        shell: bash
+        run: |
+          manifest="$GITHUB_WORKSPACE/release-checksums/zenodo-v12/SHA256SUMS"
+          test "$(head -n 1 "$manifest")" = '# https://doi.org/10.5281/zenodo.25163095'
+          asset_dir="$(mktemp -d "$RUNNER_TEMP/ocr-zenodo.XXXXXX")"
+          asset='OCR-AJAMI-Hausa-V12-dossier-Zenodo.zip'
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+            --proto '=https' --proto-redir '=https' --output "$asset_dir/$asset" \
+            "https://zenodo.org/records/25163095/files/$asset?download=1"
           (cd "$asset_dir" && sha256sum --strict --check "$manifest")
           mkdir release-signature
           cp "$manifest" release-signature/SHA256SUMS
