@@ -14,8 +14,20 @@ Les contributeurs proposent des changements en ouvrant une issue ou une pull req
 | Suivi de la sécurité | IX-World reçoit les signalements par le canal prévu dans la [politique de sécurité](SECURITY.md), suit les corrections et décide avec les personnes concernées de la divulgation. |
 | Contribution | Les personnes participant au dépôt peuvent proposer des changements, documenter leurs tests, relire les propositions et signaler les problèmes. |
 
+## Revue avant intégration
+
+Chaque changement de `main` passe par une pull request à jour. Les [responsables de la revue](.github/CODEOWNERS) vérifient le diff, les effets attendus, les risques et les tests. La revue porte sur la dernière version de la proposition, y compris pour les contributions automatisées.
+
+1. L’auteur actualise la branche et pousse ses corrections. Le relecteur formule ses demandes dans la PR pour rester indépendant du dernier envoi.
+2. Le relecteur vérifie le changement et les résultats des tests CPU et des deux analyses CodeQL. Il demande des corrections si nécessaire. Il choisit **Approve** seulement si la révision examinée lui convient.
+3. La fusion nécessite au moins une approbation par une autre personne habilitée et la réussite des trois contrôles obligatoires. Après un changement du diff, vérifier la nouvelle révision et renouveler la revue.
+
+Si un mainteneur est indisponible, une autre personne peut proposer le changement depuis un fork. Le mainteneur disponible peut alors relire et intégrer la contribution. Une PR écrite par le seul mainteneur disponible attend un autre relecteur habilité.
+
 ## Relève GitHub
 
 [Ahmed227-is](https://github.com/Ahmed227-is) est le mainteneur de secours désigné par APEX et dispose d’un accès d’écriture au dépôt. En cas d’indisponibilité du mainteneur principal, il peut reprendre le suivi des issues, l’intégration des contributions après validation en CI et la publication des versions du code sur GitHub.
 
 Le contrôle de la continuité de bout en bout doit couvrir l’exercice de ces opérations et la vérification des accès nécessaires aux canaux de publication externes et à la signature.
+
+Le mainteneur de secours reprend le suivi des issues GitHub sous une semaine. Il vérifie la CI avant d’intégrer une modification et prépare les notes de version dans un brouillon GitHub. Les liens de l’exercice et son résultat sont consignés dans une issue.
