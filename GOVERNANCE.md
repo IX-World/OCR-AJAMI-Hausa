@@ -26,6 +26,10 @@ Le propriétaire a confirmé les accès suivants le 16 décembre 2026.
 
 Les droits GitHub ne donnent aucun accès personnel aux comptes des deux autres plateformes. La [procédure de signature](docs/release-verification.md#préparation-par-les-mainteneurs) utilise l’identité temporaire du workflow. Mettre à jour cet inventaire à chaque changement de rôle ou de canal.
 
+## Authentification obligatoire
+
+Toute personne habilitée à modifier le dépôt central ou à consulter des données sensibles, notamment les signalements privés, doit utiliser une double authentification cryptographique. Une application TOTP, une clé de sécurité ou une clé d’accès répondent à cette exigence. Un code SMS seul ne suffit pas. Le propriétaire vérifie ce prérequis en privé avant l’attribution et lors des revues d’accès. En cas de perte du second facteur, suspendre l’accès concerné jusqu’à sa remise en conformité.
+
 ## Examen avant extension des droits
 
 Avant d’accorder un accès en écriture, un pouvoir d’approbation, une permission de publication ou l’accès à une ressource sensible, le propriétaire doit examiner et approuver la demande. Pour un droit qui le concerne personnellement, il demande une validation indépendante à un autre responsable habilité par APEX.

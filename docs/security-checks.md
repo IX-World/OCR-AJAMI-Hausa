@@ -25,6 +25,12 @@ Les contrôles OSV sont aussi exécutés sur les envois à `main`, sur demande e
 3. Avant de créer une version, le responsable vérifie sur le commit candidat les résultats CPU, les analyses CodeQL et les audits OSV des deux environnements. Il vérifie également les revues de dépendances des PR intégrées, les alertes ouvertes et les droits des éléments redistribués. Si nécessaire, relancer les audits sur `main` et vérifier que le SHA correspond au candidat. Consigner les liens vers les résultats et la décision dans le dossier de publication.
 4. Reporter la publication tant qu’un contrôle manque, qu’une violation de licence subsiste ou qu’une alerte applicable reste ouverte. Après correction, reprendre la revue sur la nouvelle révision avant de [signer et vérifier les fichiers](release-verification.md). La décision de publier appartient au mainteneur. Les protections de branche ne constituent pas une autorisation automatique de publication.
 
+## Analyse dynamique et revue humaine
+
+Avant chaque version majeure, exécuter [Atheris](../.github/workflows/fuzzing.yml) sur la révision candidate. La CI varie les entrées de la normalisation OCR et du décodeur CTC et confronte leurs résultats à des calculs de référence. Vérifier le commit, la graine, le nombre d’essais et le résultat. En cas d’écart, suspendre la diffusion, réduire l’entrée à un cas synthétique et ajouter un test de régression. Le responsable conserve le lien du run réussi dans le dossier de version.
+
+Pour la revue de sécurité, un membre de l’équipe ou un tiers examine les exigences et le [modèle de menaces](threat-model.md). Le compte rendu indique la date, le périmètre, la révision, le relecteur, les décisions et les risques restants. Examiner notamment les fichiers reçus du corpus, le chargement des poids et la séparation entre les postes d’entraînement et les tâches de publication. Les informations sensibles restent dans le canal privé.
+
 ## Registre VEX
 
 Au 16 décembre 2026, l’équipe n’a écarté aucune vulnérabilité d’un composant au motif qu’elle n’affectait pas l’OCR. Aucun document de non-exposition n’est donc référencé à cette date.

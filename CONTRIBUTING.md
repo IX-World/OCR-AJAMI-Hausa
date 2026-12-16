@@ -30,11 +30,19 @@ Suivez les conventions des modules voisins, les règles Ruff du dépôt et les [
 
 Le [workflow de tests OCR](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml) publie le résultat de la vérification automatique. Avant la fusion, vérifiez les [conditions de revue et les contrôles requis](GOVERNANCE.md#revue-avant-intégration).
 
+## Contributions scientifiques et logicielles
+
+Pour la génération V12, Idriss Saadallah a mené le développement du logiciel et les expérimentations OCR. Samy Ouzerrout a contribué au modèle et à l’inférence. Ces précisions sur leur travail en 2026 complètent la [liste des six auteurs du logiciel V12](https://doi.org/10.5281/zenodo.25163095) et l’[étude de reconnaissance et d’analyse des erreurs](https://openreview.net/forum?id=v3tQ0MlN0o).
+
+## Première contribution
+
+Consultez les [tâches accessibles pour débuter](https://github.com/IX-World/OCR-AJAMI-Hausa/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22). Par exemple, [documenter le contrôle SHA-256 sous PowerShell](https://github.com/IX-World/OCR-AJAMI-Hausa/issues/25) ou [illustrer les taux d’erreur OCR](https://github.com/IX-World/OCR-AJAMI-Hausa/issues/26). Chaque tâche précise ce que le relecteur doit pouvoir vérifier sans GPU ni corpus.
+
 ## Quand exécuter les tests
 
 Pour toute PR vers `main`, la CI lance la suite CPU, le parcours synthétique, le fuzzing, CodeQL et les [contrôles des dépendances](docs/security-checks.md). Les tests CPU et le parcours synthétique sont rejoués après intégration. Pour lancer la suite manuellement sur GitHub, ouvrir **Actions → Tests OCR → Run workflow**, sélectionner la branche et contrôler le SHA du résultat.
 
-Avant de demander une revue, suivez le [guide CPU](docs/openssf-baseline.md#construire-et-vérifier-le-logiciel) depuis la racine du dépôt. La commande `python -m unittest discover -s tests -p "test_*.py"` vérifie les composants et les cas de régression. La commande `python tests/synthetic_roundtrip.py` vérifie l’entraînement, la reprise, l’évaluation et le refus de publication de données fictives. Attendez la mention `OK` pour les deux. En CI, Ruff doit réussir et la couverture des instructions Python doit atteindre 80 %. En cas d’échec, examiner la première étape concernée dans Actions, reproduire le cas et relancer les contrôles après correction.
+Avant de demander une revue, suivez le [guide CPU](docs/openssf-baseline.md#construire-et-vérifier-le-logiciel) depuis la racine du dépôt. La commande `python -m unittest discover -s tests -p "test_*.py"` vérifie les composants et les cas de régression. La commande `python tests/synthetic_roundtrip.py` vérifie l’entraînement, la reprise, l’évaluation et le refus de publication de données fictives. Attendez la mention `OK` pour les deux. En CI, Ruff doit réussir et les tests doivent couvrir au moins 90 % des instructions Python et 80 % des branches. Ces deux seuils sont vérifiés séparément sur les valeurs non arrondies. En cas d’échec, examiner la première étape concernée dans Actions, reproduire le cas et relancer les contrôles après correction.
 
 Toute modification majeure doit ajouter ou actualiser un test automatisé dans la même PR. Sont notamment majeurs un nouveau comportement utilisateur, un changement de format, de protocole d’évaluation, de modèle, d’autorisation ou de publication. Couvrir un cas attendu et une entrée invalide ou un cas limite. Ajouter une vérification de bout en bout si plusieurs composants interagissent. Utiliser des exemples synthétiques et indiquer dans la PR les tests qui démontrent le comportement.
 
