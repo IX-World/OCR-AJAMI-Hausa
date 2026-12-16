@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """Input integrity checks shared by preparation, training and publication."""
 import re
 from itertools import combinations

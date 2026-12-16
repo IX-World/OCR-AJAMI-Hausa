@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 name: IX-World - Publier un modele Hausa evalue
 on:
   workflow_dispatch:

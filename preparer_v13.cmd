@@ -1,3 +1,5 @@
+@REM SPDX-FileCopyrightText: 2026 APEX
+@REM SPDX-License-Identifier: MIT
 @echo off
 setlocal
 set "OCR_SEMANTIC_ENV=%~dp0..\.venv-v13-cpu"

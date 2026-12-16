@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """Hash every file in an explicitly pinned public OCR model revision."""
 import argparse
 import hashlib

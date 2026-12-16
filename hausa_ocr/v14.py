@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """IX-World: V12-compatible augmentation, bounded batches, SAM and MWER."""
 import contextlib
 import itertools

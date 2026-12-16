@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """IX-World: verified context and train-only semantic supervision for V13."""
 import hashlib
 import json
