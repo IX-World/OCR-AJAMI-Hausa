@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """IX-World: audit an existing run without changing its data or weights."""
 import argparse
 import csv

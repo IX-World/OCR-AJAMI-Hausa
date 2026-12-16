@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """Check pinned Python inputs against OSV before the dependency audit installs them."""
 
 import json

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """Publish the recorded epoch measurements without rerunning training."""
 import argparse
 import csv

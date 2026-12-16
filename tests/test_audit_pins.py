@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """Offline regression tests for the CI package policy."""
 
 import importlib.util

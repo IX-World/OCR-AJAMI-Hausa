@@ -1,3 +1,5 @@
+@REM SPDX-FileCopyrightText: 2026 APEX
+@REM SPDX-License-Identifier: MIT
 @echo off
 if /I "%~1"=="--resume" goto resume
 call "%~dp0python_ocr.cmd" --version v9 --output "%~dp0..\runs_hausa_20261015\v9_seed42_affinage" --epochs 40 --min-epochs 10 --patience 10 --finetune-from "%~dp0..\runs_hausa_20261015\v9_seed42\best_cer.pt" --learning-rate 0.0001 %*

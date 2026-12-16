@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """Install command shortcuts alongside a local checkout; never starts training."""
 import argparse
 import shutil

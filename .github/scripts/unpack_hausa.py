@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """Unpack the verified release ZIP into a new staging directory."""
 import re
 import stat

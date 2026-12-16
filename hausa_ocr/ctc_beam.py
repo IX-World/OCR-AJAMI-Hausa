@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """CTC prefix beam search in log space, without a lexicon or language model."""
 import math
 
