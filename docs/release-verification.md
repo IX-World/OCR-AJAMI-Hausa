@@ -4,6 +4,35 @@ La signature Sigstore couvre le fichier SHA256SUMS d’une version précise. Ses
 
 La [notice LICENSE.txt](../release-checksums/LICENSE.txt) a été jointe ultérieurement aux cinq versions GitHub V9 à V13. Elle figure à côté des archives. Les manifestes signés d’origine restent inchangés et ne couvrent que les fichiers qu’ils énumèrent. Pour la notice, comparez le SHA-256 du téléchargement avec celui de la copie versionnée, `a7c3a381a4a26af8bd21713771a295463528eeaee9bac4a65e773a13f9fe6595`.
 
+## Inventaire complémentaire du 16 décembre 2026
+
+Le [manifeste SHA-256](https://github.com/IX-World/OCR-AJAMI-Hausa/blob/8fdad49d8192007d1929d1cb6c80c8a980a4795b/release-checksums/github-assets-20261216.sha256) couvre les 66 pièces jointes GitHub des cinq versions V9 à V13. Les empreintes ont été recalculées sur les téléchargements. Chaque chemin commence par le tag. L’inventaire comprend les cinq notices `LICENSE.txt`, les 37 fichiers d’origine, les manifestes des différents canaux et leurs preuves Sigstore. Les archives de sources produites à la demande par GitHub sont traitées [séparément](#vérification-du-code-source).
+
+GitHub a signé en OpenPGP le [commit de l’inventaire](https://github.com/IX-World/OCR-AJAMI-Hausa/commit/8fdad49d8192007d1929d1cb6c80c8a980a4795b) pour le compte IX-World. Le message signé contient le SHA-256 du manifeste complet. Cette vérification rétrospective complète la signature Sigstore des manifestes d’origine. Elle atteste l’état des téléchargements au 16 décembre 2026.
+
+Pour contrôler l’inventaire, vérifiez la mention **Verified** sur ce commit et l’identité de l’auteur. Dans un dossier vide, utilisez GitHub CLI et GNU Coreutils. L’exemple pour V12 contrôle la signature via l’API GitHub, le condensat inscrit dans le message signé, puis toutes les pièces jointes de cette version.
+
+~~~sh
+set -eu
+repo=IX-World/OCR-AJAMI-Hausa
+rev=8fdad49d8192007d1929d1cb6c80c8a980a4795b
+path=release-checksums/github-assets-20261216.sha256
+tag=v12-hausa-all-grouped-20261018
+gh api "repos/$repo/commits/$rev" \
+  --jq 'select(.author.login == "IX-World" and .commit.verification.verified and .commit.verification.reason == "valid") | .commit.verification.payload' > payload
+grep -Fx "SHA256 $path = 87bdfe594b80b818f5c3bd6751794483bd492bb39857841a722c8ec0e1d3b25c" payload
+gh api "repos/$repo/contents/$path?ref=$rev" -H 'Accept: application/vnd.github.raw+json' > inventory
+echo '87bdfe594b80b818f5c3bd6751794483bd492bb39857841a722c8ec0e1d3b25c  inventory' | sha256sum --check --strict
+gh release download "$tag" --repo "$repo" --dir "$tag"
+grep -F "  $tag/" inventory > selected
+sha256sum --check --strict selected
+cut -c67- selected | LC_ALL=C sort > expected
+find "$tag" -type f | LC_ALL=C sort > actual
+diff -u expected actual
+~~~
+
+Arrêtez-vous à la première erreur. Une liste différente peut signaler une pièce jointe ajoutée ou supprimée depuis le relevé. Pour contrôler une autre version, changez uniquement la valeur de `tag` et recommencez dans un dossier vide.
+
 ## Vérification d’un téléchargement
 
 1. Sur la page de la version, téléchargez SHA256SUMS, SHA256SUMS.sigstore.json et les fichiers souhaités dans un dossier vide. Vérifiez que la première ligne de SHA256SUMS désigne l’adresse exacte de la version voulue.
@@ -47,6 +76,10 @@ Téléchargez l’archive depuis le [DOI V12](https://doi.org/10.5281/zenodo.251
 Les manifestes HUGGINGFACE-SHA256SUMS des versions V9 à V13 et leur signature HUGGINGFACE-SHA256SUMS.sigstore.json sont joints à la release GitHub correspondante. Les fichiers de la révision V10 historique utilisent le préfixe HUGGINGFACE-LEGACY sur la release GitHub V10. La première ligne de chaque manifeste fixe la révision Hugging Face. Téléchargez les fichiers de cette révision et conservez leurs dossiers d’origine, puis appliquez la même vérification Sigstore et SHA-256 avec les deux noms de fichiers du canal Hugging Face.
 
 ## Préparation par les mainteneurs
+
+Attribuez un tag unique et inédit à chaque version. Dans la rubrique **Changelog** de la note, décrivez les changements fonctionnels par rapport à la version précédente, les correctifs de sécurité et les avis publics associés. Précisez explicitement si aucun correctif de sécurité n’est annoncé.
+
+Constituez le manifeste dès la préparation de la version, en incluant chaque fichier distribué, y compris les notices. Vérifiez la signature et comparez la liste aux pièces jointes avant publication. Pour tout ajout ultérieur, publiez un inventaire complémentaire signé et daté, liez-le à la note et préservez les fichiers déjà signés.
 
 Vérifiez les fichiers publics et soumettez leur manifeste par une modification du dépôt. Exécutez le [workflow de signature](../.github/workflows/sign-release-checksums.yml) manuellement sur la branche principale main du dépôt canonique en sélectionnant la version. Le workflow télécharge les fichiers énumérés, vérifie leurs empreintes, signe le manifeste au moyen de l’identité OIDC du job et vérifie la signature. Cosign génère une clé de signature éphémère dans le runner et obtient son certificat auprès de Sigstore. La capacité de signer dépend des droits qui permettent de modifier le workflow sur main et de le lancer sur le dépôt canonique.
 

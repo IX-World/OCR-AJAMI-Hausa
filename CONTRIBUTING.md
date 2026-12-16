@@ -14,13 +14,29 @@ Si le problème concerne la sécurité, utilisez la [procédure de signalement p
 
 Utilisez des exemples que vous avez le droit de partager. Retirez les données personnelles et les jetons d’accès des journaux avant de les joindre à une issue.
 
+## Droits sur chaque contribution
+
+À chaque commit, vérifiez que vous avez le droit de proposer le contenu sous les conditions applicables. La [section D.6 des conditions de GitHub](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#6-contributions-under-repository-license) s’applique à chaque ajout au dépôt portant une licence. Elle prévoit que vous disposez des droits nécessaires pour accorder cette licence, sous réserve d’un éventuel accord distinct. Le projet s’appuie sur cet engagement pour le [code sous licence MIT](LICENSES/MIT.txt).
+
+Respectez les notices des tiers. Le corpus, les poids et les articles conservent leurs propres conditions. Avant d’inclure un élément externe, indiquez sa provenance et sa licence dans la PR. En cas de doute, demandez une clarification avant de le déposer.
+
 ## Proposer une correction
 
 1. Préparez une branche ou un fork à partir de `main`. Gardez une modification cohérente par pull request.
 2. Lancez les [vérifications CPU](README.md#démarrer-en-local) pour les changements de code. Un test synthétique est adapté pour reproduire une régression. Pour une fonctionnalité majeure, ajoutez des tests automatisés couvrant le comportement introduit.
 3. Ouvrez une pull request vers `main` et décrivez le problème, la correction et les vérifications effectuées. Si une issue existe, liez-la à votre pull request.
 
-Le [workflow de tests OCR](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml) publie le résultat de la vérification automatique.
+Suivez les conventions des modules voisins, les règles Ruff du dépôt et les [instructions de construction et de test](docs/openssf-baseline.md#construire-et-vérifier-le-logiciel). Ajoutez un cas de régression pour une correction et actualisez les interfaces documentées quand le comportement change. N’incluez ni données réelles non autorisées ni jetons dans les tests.
+
+Le [workflow de tests OCR](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml) publie le résultat de la vérification automatique. Avant la fusion, vérifiez les [conditions de revue et les contrôles requis](GOVERNANCE.md#revue-avant-intégration).
+
+## Quand exécuter les tests
+
+Pour toute PR vers `main`, la CI lance la suite CPU, le parcours synthétique, le fuzzing, CodeQL et les [contrôles des dépendances](docs/security-checks.md). Les tests CPU et le parcours synthétique sont rejoués après intégration. Pour lancer la suite manuellement sur GitHub, ouvrir **Actions → Tests OCR → Run workflow**, sélectionner la branche et contrôler le SHA du résultat.
+
+Avant de demander une revue, suivez le [guide CPU](docs/openssf-baseline.md#construire-et-vérifier-le-logiciel) depuis la racine du dépôt. La commande `python -m unittest discover -s tests -p "test_*.py"` vérifie les composants et les cas de régression. La commande `python tests/synthetic_roundtrip.py` vérifie l’entraînement, la reprise, l’évaluation et le refus de publication de données fictives. Attendez la mention `OK` pour les deux. En CI, Ruff doit réussir et la couverture des instructions Python doit atteindre 80 %. En cas d’échec, examiner la première étape concernée dans Actions, reproduire le cas et relancer les contrôles après correction.
+
+Toute modification majeure doit ajouter ou actualiser un test automatisé dans la même PR. Sont notamment majeurs un nouveau comportement utilisateur, un changement de format, de protocole d’évaluation, de modèle, d’autorisation ou de publication. Couvrir un cas attendu et une entrée invalide ou un cas limite. Ajouter une vérification de bout en bout si plusieurs composants interagissent. Utiliser des exemples synthétiques et indiquer dans la PR les tests qui démontrent le comportement.
 
 ## Tests génératifs de l’OCR
 
