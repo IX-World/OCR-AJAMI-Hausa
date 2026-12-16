@@ -3,13 +3,8 @@ name: Audit des dependances OCR
 on:
   pull_request:
     branches: [main]
-    paths:
-      - '.github/workflows/dependency-audit.yml'
-      - '.github/workflows/tests.yml'
-      - 'requirements-hausa.txt'
-      - 'requirements-v13-semantic.txt'
-      - 'prepare_v13_semantics.py'
-      - 'preparer_v13.cmd'
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: '23 6 * * 1'
@@ -18,7 +13,36 @@ permissions:
   contents: read
 
 jobs:
+  review:
+    name: Dependency review (licenses and advisories)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Review every scope in the dependency graph
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: low
+          fail-on-scopes: runtime, development, unknown
+          allow-licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, PSF-2.0, Python-2.0, 0BSD, Unlicense, CC0-1.0, Zlib, BSL-1.0, MIT-0
+
+  pins:
+    name: OSV direct packages and CI tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            .github/workflows
+            tests
+      - name: Check direct versions including malicious package reports
+        run: python3 -I .github/scripts/audit_pins.py
+
   audit:
+    needs: pins
     name: Audit OSV des dependances Python
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -37,8 +61,8 @@ jobs:
 
       - name: Resoudre les dependances CPU
         run: |
-          python -m pip install -r requirements-hausa.txt
-          python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --only-binary=:all: -r requirements-hausa.txt
+          python -m pip install --only-binary=:all: torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip freeze | sed -E 's/^(torch==[^+]+)\+cpu$/\1/' > "$RUNNER_TEMP/ocr-audit.txt"
 
       - name: Auditer l'environnement CPU courant
@@ -47,6 +71,7 @@ jobs:
           python -m pip_audit --strict --vulnerability-service osv --disable-pip --no-deps -r "$RUNNER_TEMP/ocr-audit.txt"
 
   audit-v13:
+    needs: pins
     name: Audit OSV de la preparation V13
     runs-on: ubuntu-24.04
     timeout-minutes: 20
