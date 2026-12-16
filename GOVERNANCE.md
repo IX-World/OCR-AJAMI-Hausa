@@ -26,13 +26,22 @@ Le propriétaire a confirmé les accès suivants le 16 décembre 2026.
 
 Les droits GitHub ne donnent aucun accès personnel aux comptes des deux autres plateformes. La [procédure de signature](docs/release-verification.md#préparation-par-les-mainteneurs) utilise l’identité temporaire du workflow. Mettre à jour cet inventaire à chaque changement de rôle ou de canal.
 
+## Examen avant extension des droits
+
+Avant d’accorder un accès en écriture, un pouvoir d’approbation, une permission de publication ou l’accès à une ressource sensible, le propriétaire doit examiner et approuver la demande. Pour un droit qui le concerne personnellement, il demande une validation indépendante à un autre responsable habilité par APEX.
+
+1. Confirmer l’identité et le compte par un canal connu de l’équipe, vérifier le lien avec le projet et examiner les contributions ou les travaux pertinents.
+2. Préciser le besoin, le périmètre, la durée et les droits minimaux. Vérifier la double authentification en privé et expliquer les [règles de gestion des secrets](SECURITY.md#gestion-des-secrets-et-des-identifiants).
+3. Consigner dans un registre d’accès réservé à l’équipe le compte, la ressource, la justification, le valideur, la date et la prochaine revue. Suspendre l’attribution tant que l’examen est incomplet. Ne jamais y inscrire de secret ni de code de connexion.
+4. Après attribution, vérifier les droits effectifs et actualiser l’inventaire public. Réexaminer les accès avant publication ou en cas de changement de rôle, puis retirer ceux qui ne sont plus nécessaires.
+
 ## Revue avant intégration
 
 Chaque changement de `main` passe par une pull request à jour. Les [responsables de la revue](.github/CODEOWNERS) vérifient le diff, les effets attendus, les risques et les tests. La revue porte sur la dernière version de la proposition, y compris pour les contributions automatisées.
 
 1. L’auteur actualise la branche et pousse ses corrections. Le relecteur formule ses demandes dans la PR pour rester indépendant du dernier envoi.
-2. Le relecteur vérifie le changement et les résultats des tests CPU et des deux analyses CodeQL. Il demande des corrections si nécessaire. Il choisit **Approve** seulement si la révision examinée lui convient.
-3. La fusion nécessite au moins une approbation par une autre personne habilitée et la réussite des trois contrôles obligatoires. Après un changement du diff, vérifier la nouvelle révision et renouveler la revue.
+2. Le relecteur vérifie le changement et les résultats des tests CPU, des audits des dépendances et des deux analyses CodeQL. Il demande des corrections si nécessaire. Il choisit **Approve** seulement si la révision examinée lui convient.
+3. La fusion nécessite au moins une approbation par une autre personne habilitée et la réussite de tous les contrôles obligatoires, y compris les [audits de dépendances et la protection CodeQL](docs/security-checks.md). Après un changement du diff, vérifier la nouvelle révision et renouveler la revue.
 
 Les contrôles obligatoires s’appliquent aussi aux administrateurs. Examiner les autres résultats visibles dans la PR, dont le fuzzing. Corriger un échec ou consigner dans la PR la justification d’une exception pour un contrôle facultatif avant toute fusion.
 

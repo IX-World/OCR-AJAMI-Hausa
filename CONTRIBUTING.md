@@ -30,6 +30,14 @@ Suivez les conventions des modules voisins, les règles Ruff du dépôt et les [
 
 Le [workflow de tests OCR](https://github.com/IX-World/OCR-AJAMI-Hausa/actions/workflows/tests.yml) publie le résultat de la vérification automatique. Avant la fusion, vérifiez les [conditions de revue et les contrôles requis](GOVERNANCE.md#revue-avant-intégration).
 
+## Quand exécuter les tests
+
+Pour toute PR vers `main`, la CI lance la suite CPU, le parcours synthétique, le fuzzing, CodeQL et les [contrôles des dépendances](docs/security-checks.md). Les tests CPU et le parcours synthétique sont rejoués après intégration. Pour lancer la suite manuellement sur GitHub, ouvrir **Actions → Tests OCR → Run workflow**, sélectionner la branche et contrôler le SHA du résultat.
+
+Avant de demander une revue, suivez le [guide CPU](docs/openssf-baseline.md#construire-et-vérifier-le-logiciel) depuis la racine du dépôt. La commande `python -m unittest discover -s tests -p "test_*.py"` vérifie les composants et les cas de régression. La commande `python tests/synthetic_roundtrip.py` vérifie l’entraînement, la reprise, l’évaluation et le refus de publication de données fictives. Attendez la mention `OK` pour les deux. En CI, Ruff doit réussir et la couverture des instructions Python doit atteindre 80 %. En cas d’échec, examiner la première étape concernée dans Actions, reproduire le cas et relancer les contrôles après correction.
+
+Toute modification majeure doit ajouter ou actualiser un test automatisé dans la même PR. Sont notamment majeurs un nouveau comportement utilisateur, un changement de format, de protocole d’évaluation, de modèle, d’autorisation ou de publication. Couvrir un cas attendu et une entrée invalide ou un cas limite. Ajouter une vérification de bout en bout si plusieurs composants interagissent. Utiliser des exemples synthétiques et indiquer dans la PR les tests qui démontrent le comportement.
+
 ## Tests génératifs de l’OCR
 
 Les [propriétés OCR](tests/test_ocr_properties.py) comparent la normalisation des transcriptions à une table de correspondance explicite et les probabilités du décodeur CTC à l’énumération de tous les alignements sur quatre pas au maximum. Les cas déterministes font partie de la suite CPU. Ces tests utilisent uniquement des exemples synthétiques, sans poids ni corpus.

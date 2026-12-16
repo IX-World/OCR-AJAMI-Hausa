@@ -1,6 +1,12 @@
 # Contrôles de sécurité du logiciel OCR
 
-Ce guide rassemble les vérifications reproductibles pour OpenSSF Baseline. Les fiches [niveau 1](https://www.bestpractices.dev/en/projects/18114/baseline-1) et [niveau 2](https://www.bestpractices.dev/en/projects/18114/baseline-2) indiquent l’avancement de l’autoévaluation. Le [workflow Scorecard](../.github/workflows/scorecard.yml) mesure séparément les pratiques du dépôt sur la branche principale, à chaque intégration et chaque semaine.
+Ce guide rassemble les vérifications reproductibles pour OpenSSF Baseline. Les fiches [niveau 1](https://www.bestpractices.dev/en/projects/18114/baseline-1), [niveau 2](https://www.bestpractices.dev/en/projects/18114/baseline-2) et [niveau 3](https://www.bestpractices.dev/en/projects/18114/baseline-3) indiquent l’avancement de l’autoévaluation. Le [workflow Scorecard](../.github/workflows/scorecard.yml) mesure séparément les pratiques du dépôt sur la branche principale, à chaque intégration et chaque semaine.
+
+## Contrôles de niveau 3
+
+- [Versions prises en charge et fin du support](../SECURITY.md#support-des-versions) et [gestion des secrets](../SECURITY.md#gestion-des-secrets-et-des-identifiants).
+- [Examen des accès](../GOVERNANCE.md#examen-avant-extension-des-droits) et [politique de tests](../CONTRIBUTING.md#quand-exécuter-les-tests).
+- [Modèle de menaces](threat-model.md) et [seuils de sécurité, décisions VEX et périmètre des distributions](security-checks.md).
 
 ## Vérifier une version publiée
 
@@ -17,7 +23,7 @@ Les procédures de maintenance décrivent le dépôt à la date du relevé. Pour
 
 Le [dépôt public](https://github.com/IX-World/OCR-AJAMI-Hausa) est l’unique dépôt de développement du logiciel. Il conserve [l’historique des auteurs et des changements](https://github.com/IX-World/OCR-AJAMI-Hausa/commits/main/). Le propriétaire invite les collaborateurs individuellement selon les [responsabilités documentées](../GOVERNANCE.md). Pour chaque compte ayant des droits d’écriture, vérifier l’activation de l’authentification multifacteur au moment de l’attribution des droits et lors des revues d’accès. Ne jamais communiquer de code de connexion ni de récupération.
 
-La [règle de protection](https://github.com/IX-World/OCR-AJAMI-Hausa/rules/29436117) exige une pull request pour toute modification de `main`, sans exception de compte. Les suppressions et les envois forcés sont bloqués. La branche doit être à jour, les tests CPU et les deux analyses CodeQL doivent réussir, et le dernier envoi doit recevoir une [approbation indépendante](../GOVERNANCE.md#revue-avant-intégration). Les avis obsolètes sont invalidés. Pour vérifier les contraintes actives, exécuter `gh api repos/IX-World/OCR-AJAMI-Hausa/rules/branches/main` et examiner `pull_request`, `required_status_checks`, `deletion` et `non_fast_forward`.
+La [règle de protection](https://github.com/IX-World/OCR-AJAMI-Hausa/rules/29436117) exige une pull request pour toute modification de `main`, sans exception de compte. Les suppressions et les envois forcés sont bloqués. La branche doit être à jour, les tests CPU, les deux analyses CodeQL et les [contrôles des dépendances](security-checks.md) doivent réussir, et le dernier envoi doit recevoir une [approbation indépendante](../GOVERNANCE.md#revue-avant-intégration). Les avis obsolètes sont invalidés. Pour vérifier les contraintes actives, exécuter `gh api repos/IX-World/OCR-AJAMI-Hausa/rules/branches/main` et examiner `pull_request`, `required_status_checks`, `code_scanning`, `deletion` et `non_fast_forward`.
 
 Utilisez les [issues](https://github.com/IX-World/OCR-AJAMI-Hausa/issues) pour discuter d’un changement ou signaler un défaut selon le [guide de contribution](../CONTRIBUTING.md). Pour une vulnérabilité, contactez les mainteneurs par le [canal privé](../SECURITY.md).
 
@@ -27,7 +33,7 @@ Utilisez les [issues](https://github.com/IX-World/OCR-AJAMI-Hausa/issues) pour d
 
 **Acquisition.** Installer les paquets Python avec `python -m pip` depuis PyPI et PyTorch CPU depuis son [index officiel](https://download.pytorch.org/whl/cpu). Fixer la version dans le [manifeste de l’environnement](#dépendances-python-directes) ou dans la commande du workflow, y compris pour les outils de publication. Pour les actions GitHub, vérifier que le SHA complet correspond à la version retenue dans le dépôt amont et le conserver dans le workflow.
 
-**Suivi.** Les manifestes fixent des versions directes, sans verrouiller toutes les dépendances transitives. L’[audit Python](../.github/workflows/dependency-audit.yml) relève avec `pip freeze` les versions résolues dans deux environnements séparés, puis les vérifie avec `pip-audit` et OSV le lundi, sur les PR touchant les chemins surveillés ou sur demande. Pour chaque alerte, identifier les environnements affectés, examiner le correctif ou la possibilité de retirer la dépendance, puis retester la modification en PR. Traiter les vulnérabilités non divulguées selon la [politique de sécurité](../SECURITY.md).
+**Suivi.** Les manifestes fixent des versions directes, sans verrouiller toutes les dépendances transitives. L’[audit Python](../.github/workflows/dependency-audit.yml) relève avec `pip freeze` les versions résolues dans deux environnements séparés, puis les vérifie avec `pip-audit` et OSV sur chaque PR vers `main`, après intégration, le lundi et sur demande. Pour chaque alerte, identifier les environnements affectés, examiner le correctif ou la possibilité de retirer la dépendance, puis retester la modification en PR. Traiter les vulnérabilités non divulguées selon la [politique de sécurité](../SECURITY.md).
 
 [Dependabot](../.github/dependabot.yml) examine chaque lundi les actions et les fichiers de dépendances Python de la racine. Il regroupe les correctifs et les versions mineures par écosystème et limite à deux les PR de version ouvertes pour chacun. Les propositions restent soumises à une décision humaine. Vérifier les SHA des actions, puis tester séparément les environnements CPU OCR et V13 qui utilisent des versions différentes de `huggingface_hub`. Les installations Python écrites directement dans les commandes des workflows restent à suivre manuellement.
 
