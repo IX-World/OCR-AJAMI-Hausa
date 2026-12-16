@@ -14,6 +14,18 @@ Les contributeurs proposent des changements en ouvrant une issue ou une pull req
 | Suivi de la sécurité | IX-World reçoit les signalements par le canal prévu dans la [politique de sécurité](SECURITY.md), suit les corrections et décide avec les personnes concernées de la divulgation. |
 | Contribution | Les personnes participant au dépôt peuvent proposer des changements, documenter leurs tests, relire les propositions et signaler les problèmes. |
 
+## Accès aux ressources sensibles
+
+Le propriétaire a confirmé les accès suivants le 16 décembre 2026.
+
+| Compte GitHub | Accès et responsabilités |
+| --- | --- |
+| [IX-World](https://github.com/IX-World) | Administre le dépôt, ses règles de protection, les droits et les paramètres Actions. Seul responsable des publications du projet sur Hugging Face et Zenodo. |
+| [Ahmed227-is](https://github.com/Ahmed227-is) | Accès en écriture au dépôt. Assure la relève GitHub, la revue du code et la publication des versions GitHub en cas d’absence. |
+| [bradleymenard60-svg](https://github.com/bradleymenard60-svg) | Accès en écriture au dépôt. Peut proposer, relire et intégrer des changements selon les règles de `main`, lancer des workflows manuels et gérer les versions GitHub. |
+
+Les droits GitHub ne donnent aucun accès personnel aux comptes des deux autres plateformes. La [procédure de signature](docs/release-verification.md#préparation-par-les-mainteneurs) utilise l’identité temporaire du workflow. Mettre à jour cet inventaire à chaque changement de rôle ou de canal.
+
 ## Revue avant intégration
 
 Chaque changement de `main` passe par une pull request à jour. Les [responsables de la revue](.github/CODEOWNERS) vérifient le diff, les effets attendus, les risques et les tests. La revue porte sur la dernière version de la proposition, y compris pour les contributions automatisées.
@@ -22,7 +34,13 @@ Chaque changement de `main` passe par une pull request à jour. Les [responsable
 2. Le relecteur vérifie le changement et les résultats des tests CPU et des deux analyses CodeQL. Il demande des corrections si nécessaire. Il choisit **Approve** seulement si la révision examinée lui convient.
 3. La fusion nécessite au moins une approbation par une autre personne habilitée et la réussite des trois contrôles obligatoires. Après un changement du diff, vérifier la nouvelle révision et renouveler la revue.
 
+Les contrôles obligatoires s’appliquent aussi aux administrateurs. Examiner les autres résultats visibles dans la PR, dont le fuzzing. Corriger un échec ou consigner dans la PR la justification d’une exception pour un contrôle facultatif avant toute fusion.
+
 Si un mainteneur est indisponible, une autre personne peut proposer le changement depuis un fork. Le mainteneur disponible peut alors relire et intégrer la contribution. Une PR écrite par le seul mainteneur disponible attend un autre relecteur habilité.
+
+## Permissions de la CI
+
+Au 16 décembre 2026, le dépôt accorde par défaut au jeton GitHub Actions un accès en lecture. Les workflows ne peuvent pas créer ou approuver des pull requests avec ce jeton par défaut. Les [workflows](.github/workflows) déclarent les permissions nécessaires aux opérations particulières, par exemple la production d’un jeton OIDC pour la signature. Vérifier ces réglages dans **Settings → Actions → General → Workflow permissions** à chaque modification des droits.
 
 ## Relève GitHub
 
