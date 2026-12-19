@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """IX-World: compare V10 greedy and CTC beam decoding on validation only."""
 import argparse
 import ast

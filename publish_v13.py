@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """IX-World: verify and package measured V13 results, never train the OCR."""
 import argparse
 import csv

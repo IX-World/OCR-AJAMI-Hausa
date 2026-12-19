@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """IX-World: local V13 inference using the packaged training architecture."""
 import argparse
 import hashlib

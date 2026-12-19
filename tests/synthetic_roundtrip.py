@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """Exercise train, resume and test on six synthetic images, never on corpus data."""
 import contextlib
 import io

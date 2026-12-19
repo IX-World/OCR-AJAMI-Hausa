@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """Check manual publication parameters against reviewed release metadata on main."""
 import json
 import re

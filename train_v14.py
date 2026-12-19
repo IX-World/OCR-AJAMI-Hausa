@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """IX-World: four controlled fine-tuning trials from the same V12 weights."""
 import argparse
 import csv
@@ -40,6 +42,23 @@ def read(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+# V12 recorded the LF-normalized source bytes before the APEX notice was added.
+V12_SOURCE_NOTICE = (
+    b"# SPDX-FileCopyrightText: 2026 APEX\n"
+    b"# SPDX-License-Identifier: MIT\n"
+)
+
+
+def matches_v12_source(data, expected):
+    normalized = data.replace(b"\r\n", b"\n")
+    if hashlib.sha256(normalized).hexdigest() == expected:
+        return True
+    if not normalized.startswith(V12_SOURCE_NOTICE):
+        return False
+    original = normalized[len(V12_SOURCE_NOTICE):]
+    return hashlib.sha256(original).hexdigest() == expected
+
+
 def load_v12(path, vocab, report):
     if sha256(path) != V12_CHECKPOINT_SHA256:
         raise ValueError("Les quatre essais doivent repartir du meme checkpoint V12 publie (epoque 50).")
@@ -47,8 +66,7 @@ def load_v12(path, vocab, report):
     config = checkpoint["config"]
     root = Path(__file__).resolve().parent
     for name in ("hausa_ocr/models.py", "hausa_ocr/augmentations.py"):
-        normalized = hashlib.sha256((root / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
-        if normalized != config["source_sha256"][name]:
+        if not matches_v12_source((root / name).read_bytes(), config["source_sha256"][name]):
             raise ValueError(f"La recette V12 archivee a change : {name}.")
     if (config["version"] != "v12" or checkpoint["epoch"] != 50 or checkpoint["vocab"] != vocab or
             config["split_sha256"] != report["split_sha256"] or config["vocab_sha256"] != report["vocab_sha256"] or
