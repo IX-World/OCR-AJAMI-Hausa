@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """IX-World: V13 semantic supervision, fixed grouped split, GTX 1060 recipe."""
 import argparse
 import csv

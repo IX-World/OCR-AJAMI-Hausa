@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """IX-World: prepare frozen contextual AfriBERTa targets using TRAIN only."""
 import argparse
 import importlib.metadata

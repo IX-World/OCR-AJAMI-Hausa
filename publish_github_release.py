@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """IX-World: publish a verified local model archive as a GitHub release."""
 import argparse
 import hashlib

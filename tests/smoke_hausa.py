@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """Short CUDA checks; synthetic optimizer steps never create trained-model results."""
 import io
 import json

@@ -1,0 +1,23 @@
+# Original APEX code copied into immutable research snapshots.
+# Keep these files byte-identical to their archived versions.
+version = 1
+
+[[annotations]]
+path = [
+    "models/v10/model.py",
+    "models/v10/predict.py",
+    "models/v10/training_source.py",
+    "models/v10_all_grouped_20261016/audit_hausa_run.py",
+    "models/v10_all_grouped_20261016/training_history.py",
+    "models/v11_all_grouped_20261017/audit_hausa_run.py",
+    "models/v11_all_grouped_20261017/training_history.py",
+    "models/v12_all_grouped_20261018/audit_hausa_run.py",
+    "models/v12_all_grouped_20261018/training_history.py",
+    "models/v13_all_grouped_20261018/audit_hausa_run.py",
+    "models/v13_all_grouped_20261018/training_history.py",
+    "models/v9_all_grouped_20261016/audit_hausa_run.py",
+    "models/v9_all_grouped_20261016/training_history.py",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 APEX"
+SPDX-License-Identifier = "MIT"

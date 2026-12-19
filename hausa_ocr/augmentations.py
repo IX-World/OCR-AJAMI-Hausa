@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """IX-World: original fixed eight-view and V9 dynamic augmentation recipes."""
 import random
 from PIL import Image, ImageEnhance, ImageFilter

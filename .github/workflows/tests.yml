@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 name: Tests OCR
 
 on:
@@ -48,14 +50,33 @@ jobs:
           python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 
       - name: Lancer les tests unitaires
-        run: python -m coverage run -m unittest discover -s tests -p "test_*.py"
+        run: python -m coverage run --branch -m unittest discover -s tests -p "test_*.py"
 
       - name: Vérifier le parcours synthétique
-        run: python -m coverage run --append tests/synthetic_roundtrip.py
+        run: python -m coverage run --branch --append tests/synthetic_roundtrip.py
 
-      - name: Mesurer la couverture des instructions Python
+      - name: Vérifier séparément les instructions (90 %) et les branches (80 %)
         shell: bash
         run: |
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          python -m coverage report --precision=2 --show-missing --fail-under=80 | tee -a "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          python -m coverage report --precision=2 --show-missing
+          python -m coverage json -o "$RUNNER_TEMP/ocr-coverage.json"
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          import os
+          from pathlib import Path
+
+          report = Path(os.environ["RUNNER_TEMP"]) / "ocr-coverage.json"
+          totals = json.loads(report.read_text(encoding="utf-8"))["totals"]
+          failed = []
+          for name, hits, size, target in (
+              ("Instructions", totals["covered_lines"], totals["num_statements"], 90),
+              ("Branches", totals["covered_branches"], totals["num_branches"], 80),
+          ):
+              if size <= 0 or not 0 <= hits <= size:
+                  raise SystemExit(f"Mesure invalide pour {name}")
+              print(f"- {name} | {hits}/{size} | {100 * hits / size:.2f}% | minimum {target}%")
+              if 100 * hits < target * size:
+                  failed.append(name)
+          if failed:
+              raise SystemExit("Couverture insuffisante pour " + ", ".join(failed))
+          PY

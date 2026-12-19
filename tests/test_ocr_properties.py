@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """Reproducible OCR properties shared by unittest and the Atheris job."""
 import math
 import unicodedata

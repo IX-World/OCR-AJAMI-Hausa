@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """IX-World: architectures retained from the historical V9--V12 scripts."""
 import torch.nn as nn
 CNN_DROPOUT = 0.05

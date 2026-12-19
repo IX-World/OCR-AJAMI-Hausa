@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """Exercise OCR correctness on bounded synthetic transcription and CTC inputs."""
 import sys
 

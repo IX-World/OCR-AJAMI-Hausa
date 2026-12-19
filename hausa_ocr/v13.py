@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 APEX
+# SPDX-License-Identifier: MIT
 """IX-World: memory-bounded CRNN with an auxiliary contextual text teacher."""
 import math
 import random

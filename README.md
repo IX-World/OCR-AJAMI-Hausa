@@ -72,7 +72,7 @@ Récupérez les sources nécessaires aux vérifications.
 ```sh
 git clone --filter=blob:none --sparse https://github.com/IX-World/OCR-AJAMI-Hausa.git
 cd OCR-AJAMI-Hausa
-git sparse-checkout set hausa_ocr configs tests
+git sparse-checkout set hausa_ocr configs tests .github/scripts
 ```
 
 Créez et activez un environnement virtuel. Sous Linux, utilisez ces commandes dans le terminal.
