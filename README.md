@@ -24,7 +24,7 @@ une vérification humaine.
 ## Articles de recherche
 
 - Samy Ouzerrout et Idriss Saadallah (2025). [Réhabiliter l’écriture Ajami : un levier technologique pour l’alphabétisation en Afrique](https://aclanthology.org/2025.jeptalnrecital-recital.14/). RJCRI–RECITAL, p. 253–267. L’article présente le corpus multilingue AjamiXTranslit.
-- Idriss Saadallah et Samy Ouzerrout (2026). [Reading Between Scripts: Direct Cross-Script Recognition and Error Analysis of Hausa Ajami Manuscripts](https://openreview.net/forum?id=v3tQ0MlN0o). [Accepté à AfriLang AI 2026](https://afrilangai.github.io/accepted-papers/). L’étude analyse les erreurs de reconnaissance sur des manuscrits haoussa transcrits en alphabet latin.
+- Idriss Saadallah, Samy Ouzerrout, Abdoulkarimou Abaradine Ahmed, Sobahn Shafaq Zadah, Aness Zahraoui et Bradley Menard (2026). [Reading Between Scripts: Direct Cross-Script Recognition and Error Analysis of Hausa Ajami Manuscripts](https://proceedings.mlr.press/v362/saadallah26a.html). *Proceedings of the AI for African Languages Conference 2026*, PMLR, vol. 362, p. 342–356. L’étude analyse les erreurs de reconnaissance sur des manuscrits haoussa transcrits en alphabet latin.
 
 ## Licence du logiciel
 
